@@ -549,6 +549,8 @@
   function wireSponsor() {
     var openBtn = $("#sponsorOpenBtn");
     if (openBtn) openBtn.addEventListener("click", openSponsorDialog);
+    var slotBtn = $("#sponsorSlotBtn");
+    if (slotBtn) slotBtn.addEventListener("click", openSponsorDialog);
     var dlg = $("#sponsorDialog");
     var closeBtn = $("#sponsorClose");
     if (closeBtn) closeBtn.addEventListener("click", closeSponsorDialog);

@@ -203,6 +203,17 @@ h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
 .foot-linkbtn{border:0;background:transparent;padding:3px 0;font:inherit;font-size:inherit;color:var(--accent);cursor:pointer;line-height:1.4}
 .foot-linkbtn:hover{text-decoration:underline}
 
+/* ---------- sponsor slot ---------- */
+.sponsor-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 22px;padding:18px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(135deg,var(--surface),var(--surface-2));box-shadow:var(--shadow-card)}
+.sponsor-box-copy{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 320px}
+.sponsor-pill{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:999px;padding:3px 9px}
+.sponsor-box-copy strong{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+.sponsor-points{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.sponsor-points li{position:relative;padding-left:14px}
+.sponsor-points li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.sponsor-box-btn{flex:none;min-height:44px;padding:10px 18px;white-space:nowrap}
+@media (max-width:560px){.sponsor-box{padding:14px}.sponsor-box-btn{width:100%}}
+
 /* ---------- excluded ---------- */
 .excluded-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
 .excluded-list li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;font-size:13px;color:var(--text-2);box-shadow:var(--shadow-card);transition:border-color .15s}
