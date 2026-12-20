@@ -4,3 +4,4 @@ __pycache__/
 .wrangler/
 tmp_*
 .wrangler/devstate/
+shots/test_account.json
