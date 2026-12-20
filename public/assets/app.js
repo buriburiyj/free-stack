@@ -31,8 +31,14 @@
     tab: "wrangler",
     cat: "all",
     filters: { card: false, alwaysOn: false, easySignup: false },
-    q: ""
+    q: "",
+    pwa: { deferred: null },
+    auth: { token: null, user: null, syncState: "off", syncTimer: null, authTab: "login" }
   };
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
   /* ---------- i18n ---------- */
   function t(key) {
@@ -55,8 +61,9 @@
   function applyTheme(theme) {
     state.theme = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", state.theme);
-    try { localStorage.setItem("freestack_theme", state.theme); } catch (e) {}
+    lsSet("freestack_theme", state.theme);
     updateThemeLabel();
+    if (state.auth && state.auth.user) scheduleSync();
   }
   function updateThemeLabel() {
     var btn = $("#theme-btn");
@@ -414,6 +421,8 @@
 
   function renderAll() {
     applyI18n();
+    var ls = $("#lang-select");
+    if (ls) ls.value = state.lang;
     renderChrome();
     renderBuilder();
     renderCatalog();
@@ -471,6 +480,374 @@
     });
   }
 
+  /* ---------- cloud sync (auth) ---------- */
+  function persistPrefs() {
+    lsSet("freestack_lang", state.lang);
+    lsSet("freestack_theme", state.theme);
+    lsSet("freestack_preset", state.preset);
+    lsSet("freestack_opts", JSON.stringify(state.opts));
+  }
+
+  function cloudStatePayload() {
+    return {
+      lang: state.lang,
+      theme: state.theme,
+      preset: state.preset,
+      opts: {
+        freeOnly: !!state.opts.freeOnly,
+        alwaysOn: !!state.opts.alwaysOn,
+        easySignup: !!state.opts.easySignup
+      }
+    };
+  }
+
+  function setSyncLabel() {
+    var el = $("#accountSync");
+    if (!el) return;
+    if (!state.auth.user) { el.textContent = ""; return; }
+    if (state.auth.syncState === "saving") el.textContent = t("auth.sync_saving");
+    else if (state.auth.syncState === "error") el.textContent = t("auth.sync_off");
+    else el.textContent = t("auth.sync_ok");
+  }
+
+  function scheduleSync() {
+    if (!state.auth.token || !state.auth.user) return;
+    state.auth.syncState = "saving";
+    setSyncLabel();
+    clearTimeout(state.auth.syncTimer);
+    state.auth.syncTimer = setTimeout(syncNow, 650);
+  }
+
+  function syncNow() {
+    var token = state.auth.token;
+    if (!token) return;
+    var payload = JSON.stringify({ state: cloudStatePayload() });
+    fetch("/api/user/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: payload
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false }; }).then(function (d) { if (d && typeof d === "object") d._status = r.status; return d; });
+    }).then(function (data) {
+      if (state.auth.token !== token) return;
+      if (data && data.ok) {
+        state.auth.syncState = "ok";
+        setSyncLabel();
+      } else if (data && data._status === 401) {
+        clearAuthLocal();
+      } else {
+        state.auth.syncState = "error";
+        setSyncLabel();
+      }
+    }).catch(function () {
+      if (state.auth.token === token) { state.auth.syncState = "error"; setSyncLabel(); }
+    });
+  }
+
+  /* ---------- auth UI ---------- */
+  function avatarHtml(user) {
+    var initial = String((user && (user.name || user.email)) || "?").trim().charAt(0).toUpperCase() || "?";
+    if (user && user.picture) return '<img src="' + esc(user.picture) + '" alt="" referrerpolicy="no-referrer">';
+    return esc(initial);
+  }
+
+  function bindAvatarFallback(scope, user) {
+    if (!scope || !user || !user.picture) return;
+    var img = scope.querySelector("img");
+    if (!img) return;
+    img.addEventListener("error", function () {
+      var parent = img.parentNode;
+      if (parent) parent.textContent = String((user.name || user.email) || "?").trim().charAt(0).toUpperCase() || "?";
+    });
+  }
+
+  function renderAuthHeader() {
+    var area = $("#authArea");
+    if (!area) return;
+    var u = state.auth.user;
+    document.documentElement.classList.toggle("is-authed", !!u);
+    if (!u) {
+      area.innerHTML = '<button type="button" class="auth-pill" id="authBtn">' + esc(t("auth.login")) + "</button>";
+      var b = $("#authBtn");
+      if (b) b.addEventListener("click", function () { openAuthDialog("login"); });
+      return;
+    }
+    area.innerHTML = '<button type="button" class="account-chip" id="accountChip" aria-label="' + esc(t("auth.account_aria")) + '">' +
+      '<span class="avatar" aria-hidden="true">' + avatarHtml(u) + "</span>" +
+      '<span class="auth-email">' + esc(u.email) + "</span>" +
+      "</button>" +
+      '<button type="button" class="auth-out" id="authLogoutBtnTop">' + esc(t("auth.logout")) + "</button>";
+    bindAvatarFallback(area, u);
+    var chip = $("#accountChip");
+    if (chip) chip.addEventListener("click", openAccountDialog);
+    var out = $("#authLogoutBtnTop");
+    if (out) out.addEventListener("click", doLogout);
+  }
+
+  function updateAuthDialogView() {
+    var signedIn = !!state.auth.user;
+    var so = $("#authSignedOut"), si = $("#authSignedIn");
+    if (so) so.hidden = signedIn;
+    if (si) si.hidden = !signedIn;
+    var title = $("#authTitle");
+    if (title) title.textContent = t(signedIn ? "auth.account_title" : "auth.title");
+    if (signedIn) {
+      var u = state.auth.user;
+      var em = $("#accountEmail"); if (em) em.textContent = u.email;
+      var pr = $("#accountProvider"); if (pr) pr.textContent = t(u.provider === "google" ? "auth.provider_google" : "auth.provider_password");
+      var av = $("#accountAvatar");
+      if (av) { av.innerHTML = avatarHtml(u); bindAvatarFallback(av, u); }
+      setSyncLabel();
+    }
+    $$(".auth-tab").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-auth-tab") === state.auth.authTab);
+    });
+    var cw = $("#authConfirmWrap");
+    if (cw) cw.hidden = state.auth.authTab !== "signup";
+    var submit = $("#authSubmit");
+    if (submit) submit.textContent = t(state.auth.authTab === "signup" ? "auth.tab_signup" : "auth.tab_login");
+    var pw = $("#authPassword");
+    if (pw) pw.setAttribute("autocomplete", state.auth.authTab === "signup" ? "new-password" : "current-password");
+  }
+
+  function openAuthDialog(tab) {
+    if (tab) state.auth.authTab = tab;
+    var err = $("#authError"); if (err) { err.hidden = true; err.textContent = ""; }
+    updateAuthDialogView();
+    var g = $("#googleBtn");
+    if (g) g.setAttribute("href", "/api/auth/google/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname + location.search));
+    var dlg = $("#authDialog");
+    if (dlg) {
+      if (dlg.showModal) { if (!dlg.open) dlg.showModal(); }
+      else dlg.setAttribute("open", "");
+    }
+  }
+
+  function openAccountDialog() { openAuthDialog(state.auth.authTab || "login"); }
+
+  function closeAuthDialog() {
+    var dlg = $("#authDialog");
+    if (!dlg) return;
+    if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  }
+
+  function showAuthError(key) {
+    var err = $("#authError");
+    if (!err) return;
+    err.textContent = t(key || "auth.err_generic");
+    err.hidden = false;
+  }
+
+  function authErrKey(code) {
+    var map = {
+      invalid_email: "auth.err_invalid_email",
+      password_too_short: "auth.err_password_too_short",
+      password_mismatch: "auth.err_password_mismatch",
+      email_taken: "auth.err_email_taken",
+      use_google: "auth.err_use_google",
+      invalid_credentials: "auth.err_invalid_credentials",
+      rate_limited: "auth.err_rate_limited",
+      auth_not_configured: "auth.err_not_configured",
+      kv_not_bound: "auth.err_not_configured"
+    };
+    return map[code] || "auth.err_generic";
+  }
+
+  function setAuthBusy(busy) {
+    var btn = $("#authSubmit");
+    if (!btn) return;
+    btn.disabled = !!busy;
+    btn.textContent = busy ? t("auth.working") : t(state.auth.authTab === "signup" ? "auth.tab_signup" : "auth.tab_login");
+  }
+
+  function applyUserData(user, cloud) {
+    state.auth.user = user || null;
+    if (cloud && typeof cloud === "object") {
+      if (["ko", "en", "ja"].indexOf(cloud.lang) !== -1) state.lang = cloud.lang;
+      if (cloud.theme === "light" || cloud.theme === "dark") state.theme = cloud.theme;
+      if (["ai", "saas", "bot", "static"].indexOf(cloud.preset) !== -1) state.preset = cloud.preset;
+      if (cloud.opts && typeof cloud.opts === "object") {
+        state.opts = { freeOnly: !!cloud.opts.freeOnly, alwaysOn: !!cloud.opts.alwaysOn, easySignup: !!cloud.opts.easySignup };
+      }
+    }
+    persistPrefs();
+    document.documentElement.setAttribute("data-theme", state.theme);
+    state.auth.syncState = "ok";
+    renderAll();
+    renderAuthHeader();
+    updateAuthDialogView();
+  }
+
+  function clearAuthLocal() {
+    state.auth.token = null;
+    state.auth.user = null;
+    state.auth.syncState = "off";
+    clearTimeout(state.auth.syncTimer);
+    lsDel("freestack_token");
+    renderAuthHeader();
+    updateAuthDialogView();
+  }
+
+  function submitAuth() {
+    var tab = state.auth.authTab === "signup" ? "signup" : "login";
+    var email = String($("#authEmail").value || "").trim().toLowerCase();
+    var pw = String($("#authPassword").value || "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showAuthError("auth.err_invalid_email"); return; }
+    if (pw.length < 6) { showAuthError("auth.err_password_too_short"); return; }
+    if (tab === "signup" && pw !== String($("#authPassword2").value || "")) { showAuthError("auth.err_password_mismatch"); return; }
+    var errEl = $("#authError"); if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+    setAuthBusy(true);
+    fetch("/api/auth/" + tab, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: pw })
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: "bad_response" }; }).then(function (d) { if (d && typeof d === "object") d._status = r.status; return d; });
+    }).then(function (data) {
+      setAuthBusy(false);
+      if (data && data.ok && data.token) {
+        state.auth.token = data.token;
+        lsSet("freestack_token", data.token);
+        var pw1 = $("#authPassword"); if (pw1) pw1.value = "";
+        var pw2 = $("#authPassword2"); if (pw2) pw2.value = "";
+        applyUserData(data.user, data.state);
+        state.auth.syncState = "saving"; setSyncLabel();
+        clearTimeout(state.auth.syncTimer);
+        state.auth.syncTimer = setTimeout(function () {
+          fetch("/api/user/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.auth.token },
+            body: JSON.stringify({ state: cloudStatePayload() })
+          }).then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+            .then(function (d) {
+              if (d && d.ok) state.auth.syncState = "ok";
+              else state.auth.syncState = "error";
+              setSyncLabel();
+            }).catch(function () { state.auth.syncState = "error"; setSyncLabel(); });
+        }, 300);
+        updateAuthDialogView();
+        toast(t(tab === "signup" ? "auth.welcome" : "auth.welcome_back"));
+      } else {
+        showAuthError(authErrKey(data && data.error));
+      }
+    }).catch(function () {
+      setAuthBusy(false);
+      showAuthError("auth.err_generic");
+    });
+  }
+
+  function doLogout() {
+    var token = state.auth.token;
+    if (token) {
+      fetch("/api/auth/logout", { method: "POST", headers: { "Authorization": "Bearer " + token } }).catch(function () {});
+    }
+    clearAuthLocal();
+    closeAuthDialog();
+    toast(t("auth.logged_out"));
+  }
+
+  function consumeAuthHash() {
+    var h = String(location.hash || "").replace(/^#/, "");
+    if (!h) return false;
+    var parts = h.split("&");
+    var token = null, errCode = null;
+    parts.forEach(function (p) {
+      if (p.indexOf("auth=") === 0) token = decodeURIComponent(p.slice(5));
+      else if (p.indexOf("auth_error=") === 0) errCode = decodeURIComponent(p.slice(11));
+    });
+    if (!token && !errCode) return false;
+    if (token) {
+      state.auth.token = token;
+      lsSet("freestack_token", token);
+    }
+    if (errCode) toast(t("auth.err_google"));
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    return true;
+  }
+
+  function bootstrapAuth() {
+    if (!state.auth.token) return;
+    var token = state.auth.token;
+    fetch("/api/auth/me", { headers: { "Authorization": "Bearer " + token } })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (d) { if (d && typeof d === "object") d._status = r.status; return d; }); })
+      .then(function (data) {
+        if (state.auth.token !== token) return;
+        if (data && data.ok && data.user) {
+          applyUserData(data.user, data.state);
+          scheduleSync();
+        } else if (data && data._status === 401) {
+          clearAuthLocal();
+        }
+      })
+      .catch(function () {});
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("#toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- PWA install banner ---------- */
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function isIOS() {
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  }
+  function pwaDismissed() { return lsGet("freestack_pwa_dismissed") === "1"; }
+  function showPwaBar(mode) {
+    var bar = $("#pwaBar");
+    if (!bar) return;
+    if (isStandalone() || pwaDismissed()) return;
+    bar.setAttribute("data-mode", mode);
+    bar.hidden = false;
+  }
+  function hidePwaBar() {
+    var bar = $("#pwaBar");
+    if (bar) bar.hidden = true;
+  }
+  function initPwa() {
+    window.addEventListener("beforeinstallprompt", function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      state.pwa.deferred = e;
+      showPwaBar("install");
+    });
+    window.addEventListener("appinstalled", function () {
+      state.pwa.deferred = null;
+      hidePwaBar();
+    });
+    var bar = $("#pwaBar");
+    if (!bar) return;
+    var close = $("#pwaCloseBtn");
+    if (close) close.addEventListener("click", function () {
+      lsSet("freestack_pwa_dismissed", "1");
+      hidePwaBar();
+    });
+    var install = $("#pwaInstallBtn");
+    if (install) install.addEventListener("click", function () {
+      var ev = state.pwa.deferred;
+      if (!ev || typeof ev.prompt !== "function") { hidePwaBar(); return; }
+      state.pwa.deferred = null;
+      try {
+        ev.prompt();
+        var ch = ev.userChoice;
+        if (ch && ch.then) ch.then(hidePwaBar, hidePwaBar);
+        else hidePwaBar();
+      } catch (e) { hidePwaBar(); }
+    });
+    if (isIOS() && !isStandalone() && !pwaDismissed()) showPwaBar("ios");
+  }
+
   /* ---------- wiring ---------- */
   function wire() {
     var langSel = $("#lang-select");
@@ -478,8 +855,9 @@
     langSel.addEventListener("change", function () {
       var v = langSel.value;
       state.lang = (v === "en" || v === "ja" || v === "ko") ? v : "ko";
-      try { localStorage.setItem("freestack_lang", state.lang); } catch (e) {}
+      lsSet("freestack_lang", state.lang);
       renderAll();
+      if (state.auth.user) scheduleSync();
     });
     $("#theme-btn").addEventListener("click", function () { applyTheme(state.theme === "dark" ? "light" : "dark"); });
 
@@ -487,14 +865,18 @@
       var b = ev.target.closest(".preset");
       if (!b) return;
       state.preset = b.getAttribute("data-preset");
+      lsSet("freestack_preset", state.preset);
       renderBuilder();
+      if (state.auth.user) scheduleSync();
     });
     $("#opt-row").addEventListener("click", function (ev) {
       var b = ev.target.closest(".opt");
       if (!b) return;
       var k = b.getAttribute("data-opt");
       state.opts[k] = !state.opts[k];
+      lsSet("freestack_opts", JSON.stringify(state.opts));
       renderBuilder();
+      if (state.auth.user) scheduleSync();
     });
     $("#starter-tabs").addEventListener("click", function (ev) {
       var b = ev.target.closest(".tab");
@@ -525,6 +907,23 @@
       renderCatalog();
     });
     wireSubscribe();
+
+    /* auth dialog */
+    var authDlg = $("#authDialog");
+    var authClose = $("#authClose");
+    if (authClose) authClose.addEventListener("click", closeAuthDialog);
+    if (authDlg) authDlg.addEventListener("click", function (e) { if (e.target === authDlg) closeAuthDialog(); });
+    $$(".auth-tab").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.auth.authTab = b.getAttribute("data-auth-tab") === "signup" ? "signup" : "login";
+        var err = $("#authError"); if (err) { err.hidden = true; err.textContent = ""; }
+        updateAuthDialogView();
+      });
+    });
+    var authForm = $("#authForm");
+    if (authForm) authForm.addEventListener("submit", function (e) { e.preventDefault(); submitAuth(); });
+    var logoutBtn = $("#authLogoutBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", doLogout);
   }
 
   function init() {
@@ -538,10 +937,31 @@
         var nav = (navigator.language || "ko").toLowerCase();
         state.lang = nav.indexOf("ja") === 0 ? "ja" : (nav.indexOf("ko") === 0 ? "ko" : (nav.indexOf("en") === 0 ? "en" : "ko"));
       }
+      var savedPreset = localStorage.getItem("freestack_preset");
+      if (["ai", "saas", "bot", "static"].indexOf(savedPreset) !== -1) state.preset = savedPreset;
+      var savedOpts = localStorage.getItem("freestack_opts");
+      if (savedOpts) {
+        var o = JSON.parse(savedOpts);
+        if (o && typeof o === "object") {
+          state.opts = { freeOnly: !!o.freeOnly, alwaysOn: !!o.alwaysOn, easySignup: !!o.easySignup };
+        }
+      }
+      var savedToken = localStorage.getItem("freestack_token");
+      if (savedToken) state.auth.token = savedToken;
     } catch (e) {}
     document.documentElement.setAttribute("data-theme", state.theme);
     wire();
     renderAll();
+    renderAuthHeader();
+    updateAuthDialogView();
+    initPwa();
+    consumeAuthHash();
+    bootstrapAuth();
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

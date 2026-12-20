@@ -2,3 +2,5 @@ shots_local/
 __pycache__/
 .DS_Store
 .wrangler/
+tmp_*
+.wrangler/devstate/

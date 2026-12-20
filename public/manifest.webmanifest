@@ -1,0 +1,19 @@
+{
+  "name": "free-stack — 0원 풀스택 조합기",
+  "short_name": "free-stack",
+  "description": "카드 등록 없이 0원으로 조립하는 풀스택 스택 빌더 겸 무료 티어 카탈로그. 호스팅·백엔드·DB·인증·메일·AI API 36종의 한도와 함정, 스타터 설정 복사까지.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f7f5",
+  "theme_color": "#1d55d8",
+  "categories": ["developer", "productivity", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

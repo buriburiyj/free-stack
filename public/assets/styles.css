@@ -255,3 +255,75 @@ h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
   html{scroll-behavior:auto}
   *{transition:none !important;animation:none !important}
 }
+
+/* ---------- auth (header + dialog) ---------- */
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;font:inherit;font-size:14px}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.auth-area{display:flex;align-items:center;gap:5px;min-width:0}
+.auth-pill{height:32px;padding:0 11px;border-radius:999px;cursor:pointer;border:1px solid var(--border-2);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.auth-pill:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.account-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;min-width:0;max-width:186px;font:inherit}
+.account-chip:hover{border-color:var(--border-2)}
+.avatar{width:24px;height:24px;border-radius:50%;flex:none;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.lg{width:40px;height:40px;font-size:16px}
+.auth-email{font-size:11.5px;font-weight:600;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:104px}
+.auth-out{height:32px;padding:0 9px;border-radius:10px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap}
+.auth-out:hover{color:var(--bad);border-color:var(--bad)}
+.auth-dialog{border:0;padding:20px;border-radius:18px;width:calc(100% - 32px);max-width:440px;background:var(--surface);color:var(--text);box-shadow:0 18px 48px -16px rgba(16,24,40,.28);max-height:calc(100dvh - 32px);overflow-y:auto}
+.auth-dialog::backdrop{background:rgba(10,12,15,.48)}
+.auth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.auth-head h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+.auth-sub{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:3px;margin-top:16px}
+.auth-tab{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:8px 6px;border-radius:9px;cursor:pointer}
+.auth-tab.is-active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-card)}
+.auth-field{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+.auth-field > span{font-size:12px;font-weight:700;color:var(--text-2)}
+.auth-field input{width:100%;height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.auth-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.auth-error{margin-top:12px;padding:9px 11px;border-radius:10px;background:var(--bad-bg);color:var(--bad);font-size:12.5px;font-weight:600;line-height:1.45}
+.auth-submit{width:100%;margin-top:14px}
+.auth-or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:11.5px}
+.auth-or::before,.auth-or::after{content:"";height:1px;flex:1;background:var(--border)}
+.google-btn{width:100%;background:var(--surface);border:1px solid var(--border-2);color:var(--text);text-decoration:none}
+.google-btn:hover{border-color:var(--accent);background:var(--surface-2)}
+.google-btn.is-disabled{opacity:.5;pointer-events:none}
+.auth-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:12px 0 0}
+.account-box{margin-top:16px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.account-id{display:flex;align-items:center;gap:10px;min-width:0}
+.account-text{min-width:0;display:flex;flex-direction:column}
+.account-text strong{font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-provider{font-size:11.5px;color:var(--muted)}
+.account-sync{font-size:11.5px;color:var(--ok);font-weight:700;margin:8px 0 0}
+.account-logout{width:100%;margin-top:16px}
+
+/* ---------- PWA install banner ---------- */
+.pwa-bar{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:70;padding:0 12px;pointer-events:none;display:flex;justify-content:center}
+.pwa-bar-in{pointer-events:auto;width:100%;max-width:640px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 10px 10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--border-2);box-shadow:0 18px 48px -16px rgba(16,24,40,.28)}
+.pwa-ico{font-size:20px;flex:none;line-height:1}
+.pwa-text{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pwa-text strong{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.pwa-desc,.pwa-ios{font-size:12px;color:var(--muted);line-height:1.4}
+.pwa-ios{display:none;color:var(--text-2);font-weight:700}
+.pwa-bar[data-mode="ios"] .pwa-desc{display:none}
+.pwa-bar[data-mode="ios"] .pwa-ios{display:block}
+.pwa-bar[data-mode="ios"] .pwa-install{display:none}
+.pwa-install{height:36px;padding:0 13px;font-size:12.5px;border-radius:10px;flex:none}
+.pwa-close{width:32px;height:32px;flex:none;border-radius:9px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:24px;z-index:100;transform:translate(-50%, 16px);opacity:0;pointer-events:none;background:var(--primary);color:var(--primary-ink);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;max-width:calc(100% - 32px);text-align:center;box-shadow:0 18px 48px -16px rgba(16,24,40,.28);transition:opacity .22s, transform .22s}
+.toast.show{opacity:1;transform:translate(-50%, 0)}
+
+@media (max-width: 600px){
+  .auth-email{display:none}
+  .account-chip{max-width:34px;padding:0 4px}
+  .auth-out{padding:0 7px;font-size:11px}
+  .auth-pill{padding:0 9px;font-size:11.5px}
+  .auth-dialog{padding:16px}
+  .pwa-bar{bottom:calc(10px + env(safe-area-inset-bottom, 0px));padding:0 10px}
+  .pwa-bar-in{padding:9px 9px 9px 11px;gap:8px}
+  .pwa-install{height:34px;padding:0 11px;font-size:12px}
+  .auth-field input{font-size:16px}
+}
