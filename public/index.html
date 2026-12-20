@@ -66,7 +66,7 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="./assets/styles.css?v=2" />
+<link rel="stylesheet" href="./assets/styles.css?v=3" />
 </head>
 <body id="top">
 
@@ -90,8 +90,8 @@
   <nav class="wrap subnav" aria-label="Sections">
     <a href="#builder" data-i18n="navBuilder">조합기</a>
     <a href="#catalog" data-i18n="navCatalog">카탈로그</a>
-    <a href="#alerts" data-i18n="navAlerts">알림 구독</a>
     <a href="#excluded" data-i18n="navExcluded">제외 목록</a>
+    <a href="#alerts" data-i18n="navAlerts">알림 구독</a>
   </nav>
 </header>
 
@@ -221,41 +221,38 @@
     <p class="empty" id="catalog-empty" hidden data-i18n="emptyFilter">조건에 맞는 항목이 없습니다. 필터를 하나 해제해 보세요.</p>
   </section>
 
-  <!-- 03 Alerts -->
-  <section class="wrap section" id="alerts">
-    <div class="sec-head">
-      <span class="sec-no mono">03</span>
-      <div>
-        <h2 data-i18n="alertsTitle">무료 티어 변동 알림</h2>
-        <p class="sec-desc" data-i18n="alertsDesc">무료 한도가 줄거나 사라지면 이메일로 알려드려요. free-ai 알림 목록에 함께 등록됩니다. 광고 없음 · 언제든 해지.</p>
-      </div>
-    </div>
-    <div class="panel subscribe-panel">
-      <form id="sub-form" novalidate>
-        <label class="sr-only" for="sub-email">Email</label>
-        <input type="email" id="sub-email" class="sub-input" required maxlength="254" autocomplete="email" placeholder="you@example.com" data-i18n-ph="alertsPlaceholder" />
-        <button type="submit" class="btn primary" id="sub-btn" data-i18n="alertsBtn">구독</button>
-      </form>
-      <p class="sub-status" id="sub-status" role="status" aria-live="polite"></p>
-      <p class="fine" data-i18n="alertsFine">이메일은 구독 저장과 알림 발송에만 쓰여요. free-ai 개인정보 처리방침이 적용됩니다.</p>
-      <p class="fine links">
-        <a href="https://yjun-free-ai.pages.dev/privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">개인정보</a>
-        <span aria-hidden="true">·</span>
-        <a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-i18n="freeAiOpen">free-ai 열기 ↗</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- 04 Excluded -->
+  <!-- 03 Excluded -->
   <section class="wrap section" id="excluded">
     <div class="sec-head">
-      <span class="sec-no mono">04</span>
+      <span class="sec-no mono">03</span>
       <div>
         <h2 data-i18n="excludedTitle">확인 후 제외한 후보</h2>
         <p class="sec-desc" data-i18n="excludedDesc">무료로 보이지만 2026-12 기준 조건이 바뀌었거나 종료 예정인 곳입니다. 카탈로그에는 넣지 않았어요.</p>
       </div>
     </div>
     <ul class="excluded-list" id="excluded-list"></ul>
+  </section>
+
+  <!-- 04 Subscribe -->
+  <section class="wrap section" id="alerts">
+    <div class="subscribe-box" role="region" aria-labelledby="subTitle">
+      <div class="sub-copy">
+        <strong id="subTitle" data-i18n="alertsTitle">매주 신규 0원 스택·한도 변경 알림</strong>
+        <span data-i18n="alertsDesc">새로 추가한 0원 스택과 바뀐 무료 한도·종료 예정을 매주 한 통으로 정리해 보내요. 광고 없음 · 언제든 해지.</span>
+      </div>
+      <form class="sub-form" id="sub-form" novalidate>
+        <label class="sr-only" for="sub-email" data-i18n="alertsEmail">알림 받을 이메일</label>
+        <input type="email" id="sub-email" class="sub-input" required maxlength="254" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" placeholder="you@example.com" data-i18n-ph="alertsPlaceholder" />
+        <button type="submit" class="btn primary sub-btn" id="sub-btn" data-i18n="alertsBtn">구독</button>
+      </form>
+      <p class="sub-status" id="sub-status" role="status" aria-live="polite"></p>
+      <p class="fine" data-i18n="alertsFine">이메일은 구독 저장과 주간 알림 발송에만 쓰여요. 광고 없음 · 언제든 해지.</p>
+      <p class="fine links">
+        <a href="https://yjun-free-ai.pages.dev/privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">개인정보</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-i18n="freeAiOpen">free-ai 열기 ↗</a>
+      </p>
+    </div>
   </section>
 </main>
 
@@ -266,6 +263,7 @@
       <a href="https://github.com/buriburiyj/free-stack" target="_blank" rel="noopener" data-i18n="footerRepo">GitHub 저장소</a>
       <a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a>
       <a href="https://buriburiyj.github.io/" target="_blank" rel="noopener" data-i18n="footerLab">Yjun Lab</a>
+      <button type="button" class="foot-linkbtn" id="sponsorOpenBtn" data-i18n="sponsorAsk">스폰서·광고 문의</button>
     </nav>
   </div>
 </footer>
@@ -322,6 +320,45 @@
     </div>
     <button type="button" class="btn ghost account-logout" id="authLogoutBtn" data-i18n="auth.logout">로그아웃</button>
   </div>
+</dialog>
+
+<dialog id="sponsorDialog" class="auth-dialog sponsor-dialog" aria-labelledby="sponsorTitle">
+  <div class="auth-head">
+    <div>
+      <h2 id="sponsorTitle" data-i18n="sponsorTitle">스폰서·광고 문의</h2>
+      <p class="auth-sub" data-i18n="sponsorSub">free-stack의 스폰서 슬롯·제휴를 제안해 주세요.</p>
+    </div>
+    <button type="button" id="sponsorClose" class="icon-btn" data-i18n-aria="sponsorClose" aria-label="닫기">✕</button>
+  </div>
+  <form id="sponsorForm" class="sponsor-form" novalidate>
+    <label class="auth-field">
+      <span data-i18n="sponsorCompany">회사·서비스명</span>
+      <input type="text" id="sponsorCompany" maxlength="120" autocomplete="organization" data-i18n-ph="sponsorCompanyPh" placeholder="회사 또는 서비스 이름" />
+    </label>
+    <label class="auth-field">
+      <span data-i18n="sponsorEmail">답장 받을 이메일</span>
+      <input type="email" id="sponsorEmail" maxlength="254" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" data-i18n-ph="sponsorEmailPh" placeholder="you@example.com" />
+    </label>
+    <label class="auth-field">
+      <span data-i18n="sponsorArea">희망 영역</span>
+      <select id="sponsorArea">
+        <option value="slot" data-i18n="sponsorAreaSlot">스폰서 슬롯</option>
+        <option value="plan" data-i18n="sponsorAreaPlan">제휴·협업</option>
+        <option value="other" data-i18n="sponsorAreaOther">기타</option>
+      </select>
+    </label>
+    <label class="auth-field">
+      <span data-i18n="sponsorMessage">메시지</span>
+      <textarea id="sponsorMessage" rows="3" maxlength="1500" data-i18n-ph="sponsorMessagePh" placeholder="제안 내용을 간단히 적어 주세요."></textarea>
+    </label>
+    <p class="auth-error" id="sponsorError" role="alert" hidden></p>
+    <p class="sub-status ok" id="sponsorStatus" role="status" aria-live="polite" hidden></p>
+    <button type="submit" class="btn primary auth-submit" id="sponsorSubmit" data-i18n="sponsorSend">문의 보내기</button>
+  </form>
+  <p class="auth-note sponsor-mailto">
+    <span data-i18n="sponsorMailto">또는 직접 이메일:</span>
+    <a id="sponsorMailto" href="mailto:yjunclaude@gmail.com?subject=free-stack%20sponsor%20inquiry">yjunclaude@gmail.com</a>
+  </p>
 </dialog>
 
 <div class="pwa-bar" id="pwaBar" role="region" aria-label="앱 설치" data-mode="install" hidden>

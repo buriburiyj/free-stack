@@ -24,9 +24,11 @@
    - Google OAuth: `GET /api/auth/google/start|callback` (state KV 10분 TTL, tokeninfo `aud`·`email_verified` 검증, `#auth=<토큰>` 복귀). `yjunclaude@gmail.com` 프로젝트 `orbital-ego-517909-f6`의 `free-ai auth` 웹 클라이언트에 리디렉션 URI `https://yjun-free-stack.pages.dev/api/auth/google/callback`·JS 원본 `https://yjun-free-stack.pages.dev` 승인됨
    - 로그인 시 **선택한 스택 조합(프리셋·옵션)·언어·다크모드**를 `POST /api/user/sync`로 동기화(화이트리스트만 저장, 650ms 디바운스). 새로고침·재로그인 시 클라우드 설정 복원
    - 헤더 우측 `로그인` → 로그인 후 아바타(Google 사진 포함)+이메일+로그아웃, 계정 모달에 동기화 상태 표시
-6. **`free-ai` 자매 사이트 연결 + 이메일 변동 알림 구독**
-   - `POST /api/subscribe` (Pages `_worker.js`)가 `free-ai-notify.buriburiyejun.workers.dev/subscribe`로 서버 측 프록시 (기존 알림 목록·CORS 변경 없음)
-7. **SEO 기본기** — title·description·canonical·OG·Twitter Card·JSON-LD·`robots.txt`·`sitemap.xml`·`og-image.png`
+6. **이메일 구독 — `매주 신규 0원 스택·한도 변경 알림`** (`_worker.js`, KV `FREESTACK_KV`)
+   - 하단 1줄 구독 박스(`#alerts`) → `POST /api/subscribe`: 이메일 검증, `sub:<email>` 중복 방지 저장(언어가 바뀌면 갱신), `total_subscribers` 반환
+7. **스폰서·광고 문의 (`Advertise / Sponsor`)**
+   - 푸터 `스폰서·광고 문의` 버튼 → 모달(회사명·이메일·희망 영역·메시지) → `POST /api/sponsor-inquiry` (`sponsor:<id>` 저장) + `yjunclaude@gmail.com` mailto 폴백. 허위 스폰서·제휴 링크 없음
+8. **free-ai 자매 사이트 연결 + SEO 기본기** — title·description·canonical·OG·Twitter Card·JSON-LD·`robots.txt`·`sitemap.xml`·`og-image.png`
 
 ## 구조
 
@@ -37,8 +39,8 @@ work/free-stack/
 │  ├─ index.html          # 마크업 (초기 텍스트는 한국어, JS가 다국어 적용) + 인증 모달·PWA 배너
 │  ├─ assets/styles.css   # free-ai 패밀리 디자인 토큰 + auth/PWA/toast 스타일
 │  ├─ assets/data.js      # 무료 티어 36종 데이터 + UI 번역(KO/EN/JA, auth·pwa 키 포함)
-│  ├─ assets/app.js       # 조합기·카탈로그·복사·구독·테마·언어·인증·동기화·PWA 로직
-│  ├─ _worker.js          # /api/subscribe 프록시 + /api/auth/*·/api/user/sync·/api/health
+│  ├─ assets/app.js       # 조합기·카탈로그·복사·구독·테마·언어·인증·동기화·PWA·스폰서 문의 로직
+│  ├─ _worker.js          # /api/subscribe·/api/sponsor-inquiry·/api/auth/*·/api/user/sync·/api/health (KV FREESTACK_KV)
 │  ├─ _routes.json        # /api/* 만 Worker로 라우팅
 │  ├─ manifest.webmanifest, sw.js
 │  ├─ _headers, robots.txt, sitemap.xml
@@ -77,7 +79,7 @@ python3 scripts/verify.py --serve public --shots shots_local              # 로�
 python3 scripts/verify.py --base https://yjun-free-stack.pages.dev/ --shots shots --live-api   # 라이브 (174항목)
 ```
 
-라이브 검증은 임시 계정(`authtest-<ts>@example.com`)을 만들어 테스트하고 `shots/test_account.json`에 적어 둡니다. 검증 후 KV에서 정리:
+라이브 검증은 임시 계정(`authtest-<ts>@example.com`)을 만들어 테스트하고 `shots/test_account.json`에 적어 둡니다. 구독(`sub:<email>`)·스폰서 문의(`sponsor:<id>`) 테스트 데이터도 함께 정리합니다:
 
 ```bash
 NS=be413282c9084c53bca10c29d38f86ee

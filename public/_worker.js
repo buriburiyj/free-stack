@@ -1,6 +1,8 @@
 /**
  * free-stack — Cloudflare Pages advanced-mode worker
- * POST /api/subscribe  →  free-ai-notify Worker(/subscribe)로 서버 측 프록시.
+ * EMAIL CAPTURE + SPONSOR INQUIRIES (KV binding FREESTACK_KV)
+ *   POST /api/subscribe        {email, lang} → sub:<email> (dedupe) + total_subscribers
+ *   POST /api/sponsor-inquiry  {company, email, area, message, lang} → sponsor:<id>
  * AUTH (KV binding FREESTACK_KV, HMAC secret AUTH_SECRET)
  *   POST /api/auth/signup · POST /api/auth/login · POST /api/auth/logout · GET /api/auth/me
  *   POST /api/user/sync  (preset / options / language / theme)
@@ -8,7 +10,6 @@
  * GET /api/health
  * 나머지 요청은 정적 자산(env.ASSETS)으로 그대로 전달한다.
  */
-const NOTIFY_UPSTREAM = "https://free-ai-notify.buriburiyejun.workers.dev/subscribe";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const LOCAL_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const ALLOWED = [
@@ -486,64 +487,124 @@ async function handleAuthRoute(request, url, env) {
   return json({ ok: false, error: "not_found" }, 404, origin);
 }
 
-async function handleSubscribe(request, env) {
-  const origin = corsOrigin(request);
+/* ================================================================== email capture + sponsor inquiries
+ * POST /api/subscribe        {email, lang} → FREESTACK_KV sub:<email> (dedupe, stores only email/lang)
+ * POST /api/sponsor-inquiry  {company, email, area, message, lang} → FREESTACK_KV sponsor:<id>
+ */
+const SUB_RATE_LIMIT = 20;
+const SPONSOR_RATE_LIMIT = 12;
+const subRateMap = new Map();
+const sponsorRateMap = new Map();
+const SPONSOR_EMAIL = "yjunclaude@gmail.com";
+const SPONSOR_AREAS = ["slot", "plan", "other"];
 
-  if (request.method === "OPTIONS") {
-    const h = new Headers({
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Max-Age": "86400",
-      "Vary": "Origin"
-    });
-    if (origin) h.set("Access-Control-Allow-Origin", origin);
-    return new Response(null, { status: 204, headers: h });
-  }
-  if (request.method !== "POST") {
-    return json({ ok: false, error: "method_not_allowed" }, 405, origin);
-  }
+function cleanText(value, maxLen) {
+  return String(value == null ? "" : value)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+    .trim()
+    .slice(0, maxLen);
+}
 
-  let body = null;
-  try {
-    body = await request.json();
-  } catch (_) {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
-  const email = String((body && body.email) || "").trim().toLowerCase();
-  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
-    return json({ ok: false, error: "invalid_email" }, 400, origin);
-  }
-  const lang = (body && (body.lang === "en" || body.lang === "ja" || body.lang === "ko")) ? body.lang : "ko";
+function apiPreflight(origin) {
+  const h = new Headers({
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  });
+  if (origin) h.set("Access-Control-Allow-Origin", origin);
+  return new Response(null, { status: 204, headers: h });
+}
 
-  let up;
-  try {
-    up = await fetch(NOTIFY_UPSTREAM, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, topics: ["changes"], lang: lang })
-    });
-  } catch (_) {
-    return json({ ok: false, error: "upstream_unreachable" }, 502, origin);
+async function subscriberCount(env) {
+  let total = 0;
+  let cursor;
+  for (let i = 0; i < 10; i++) {
+    const res = await env.FREESTACK_KV.list({ prefix: "sub:", cursor });
+    total += (res.keys || []).length;
+    if (res.list_complete || !res.cursor) break;
+    cursor = res.cursor;
   }
+  return total;
+}
 
-  let data = null;
-  try { data = await up.json(); } catch (_) { data = null; }
-  if (!data || typeof data !== "object") {
-    return json({ ok: false, error: "upstream_bad_response" }, 502, origin);
+async function handleSubscribe(request, env, origin) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (!env.FREESTACK_KV) return json({ ok: false, error: "kv_not_bound" }, 500, origin);
+  const ip = request.headers.get("CF-Connecting-IP") || "anon";
+  if (!checkRate(ip, subRateMap, SUB_RATE_LIMIT)) return json({ ok: false, error: "rate_limited" }, 429, origin);
+  const parsed = await readJsonBody(request, 4096);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, origin);
+
+  const email = normalizeEmail(parsed.body.email);
+  if (!validEmail(email)) return json({ ok: false, error: "invalid_email" }, 400, origin);
+  const lang = ["ko", "en", "ja"].includes(parsed.body.lang) ? parsed.body.lang : "ko";
+
+  const key = "sub:" + email;
+  let existing = null;
+  try { existing = await env.FREESTACK_KV.get(key, "json"); } catch (_) {}
+  const now = new Date().toISOString();
+  let duplicate = false;
+  if (existing) {
+    duplicate = true;
+    if (existing.lang !== lang) {
+      existing.lang = lang;
+      existing.updatedAt = now;
+      try { await env.FREESTACK_KV.put(key, JSON.stringify(existing)); } catch (_) {}
+    }
+  } else {
+    await env.FREESTACK_KV.put(key, JSON.stringify({
+      email,
+      lang,
+      topics: ["freestack-weekly"],
+      source: "freestack",
+      createdAt: now,
+      updatedAt: now
+    }));
   }
-  if (!up.ok || !data.ok) {
-    const err = data.error || ("upstream_http_" + up.status);
-    return json({ ok: false, error: String(err).slice(0, 80) }, up.status >= 400 && up.status < 500 ? up.status : 502, origin);
-  }
+  let total = 0;
+  try { total = await subscriberCount(env); } catch (_) {}
   return json({
     ok: true,
     subscribed: true,
-    welcome: data.welcome || "pending",
-    resend_configured: !!data.resend_configured,
-    updated: !!data.updated,
-    topics: Array.isArray(data.topics) ? data.topics : ["changes"],
-    lang: data.lang || lang
+    duplicate,
+    updated: duplicate,
+    email,
+    total_subscribers: total
   }, 200, origin);
+}
+
+async function handleSponsorInquiry(request, env, origin) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (!env.FREESTACK_KV) return json({ ok: false, error: "kv_not_bound" }, 500, origin);
+  const ip = request.headers.get("CF-Connecting-IP") || "anon";
+  if (!checkRate(ip, sponsorRateMap, SPONSOR_RATE_LIMIT)) return json({ ok: false, error: "rate_limited" }, 429, origin);
+  const parsed = await readJsonBody(request, 8192);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, origin);
+
+  const company = cleanText(parsed.body.company, 120);
+  const email = normalizeEmail(parsed.body.email);
+  const message = cleanText(parsed.body.message, 1500);
+  const area = SPONSOR_AREAS.includes(parsed.body.area) ? parsed.body.area : "other";
+  const lang = ["ko", "en", "ja"].includes(parsed.body.lang) ? parsed.body.lang : "ko";
+
+  if (company.length < 1) return json({ ok: false, error: "invalid_company" }, 400, origin);
+  if (!validEmail(email)) return json({ ok: false, error: "invalid_email" }, 400, origin);
+  if (message.length < 2) return json({ ok: false, error: "invalid_message" }, 400, origin);
+
+  const id = "sp_" + Date.now().toString(36) + "_" + randomHex(5);
+  const record = {
+    id,
+    company,
+    email,
+    area,
+    message,
+    lang,
+    source: "freestack",
+    createdAt: new Date().toISOString()
+  };
+  await env.FREESTACK_KV.put("sponsor:" + id, JSON.stringify(record));
+  return json({ ok: true, received: true, id, mailto: SPONSOR_EMAIL }, 200, origin);
 }
 
 export default {
@@ -555,12 +616,17 @@ export default {
         ok: true,
         service: "free-stack",
         auth_configured: !!(env && env.FREESTACK_KV && env.AUTH_SECRET),
-        google_configured: !!(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.AUTH_SECRET && env.FREESTACK_KV)
+        google_configured: !!(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.AUTH_SECRET && env.FREESTACK_KV),
+        subscribe_configured: !!(env && env.FREESTACK_KV),
+        sponsor_configured: !!(env && env.FREESTACK_KV)
       }, 200, corsOrigin(request));
     }
 
-    if (url.pathname === "/api/subscribe") {
-      return handleSubscribe(request, env);
+    if (url.pathname === "/api/subscribe" || url.pathname === "/api/sponsor-inquiry") {
+      const origin = corsOrigin(request);
+      if (request.method === "OPTIONS") return apiPreflight(origin);
+      if (url.pathname === "/api/subscribe") return handleSubscribe(request, env, origin);
+      return handleSponsorInquiry(request, env, origin);
     }
 
     if (url.pathname.indexOf("/api/auth/") === 0 || url.pathname === "/api/user/sync") {

@@ -435,10 +435,14 @@
     var el = $("#sub-status");
     el.textContent = text;
     el.classList.toggle("err", !!isErr);
+    el.classList.toggle("ok", !isErr && !!text);
   }
   function wireSubscribe() {
     var form = $("#sub-form");
     if (!form) return;
+    var subInput = $("#sub-email");
+    var savedSub = lsGet("freestack_sub_email");
+    if (subInput && savedSub && !subInput.value) subInput.value = savedSub;
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var input = $("#sub-email");
@@ -463,13 +467,12 @@
         btn.disabled = false;
         btn.textContent = t("alertsBtn");
         if (d && d.ok) {
-          if (d.welcome === "sent") setSubStatus(t("alertsOkSent"), false);
-          else if (d.welcome === "failed") setSubStatus(t("alertsOkFailed"), false);
-          else setSubStatus(t("alertsOk"), false);
-          input.value = "";
+          lsSet("freestack_sub_email", email);
+          input.value = email;
+          setSubStatus(t(d.duplicate ? "alertsDup" : "alertsOk"), false);
         } else {
           var code = (d && d.error) || "error";
-          if (code === "invalid_email" || code === "invalid_topics") setSubStatus(t("alertsErrEmail"), true);
+          if (code === "invalid_email") setSubStatus(t("alertsErrEmail"), true);
           else setSubStatus(t("alertsErrNet"), true);
         }
       }).catch(function () {
@@ -478,6 +481,80 @@
         setSubStatus(t("alertsErrNet"), true);
       });
     });
+  }
+
+  /* ---------- sponsor inquiry ---------- */
+  var SPONSOR_EMAIL = "yjunclaude@gmail.com";
+  function openSponsorDialog() {
+    var dlg = $("#sponsorDialog");
+    if (!dlg) return;
+    var err = $("#sponsorError"); if (err) { err.hidden = true; err.textContent = ""; }
+    var st = $("#sponsorStatus"); if (st) { st.hidden = true; st.textContent = ""; }
+    var em = $("#sponsorEmail");
+    if (em && !em.value && state.auth.user && state.auth.user.email) em.value = state.auth.user.email;
+    var ml = $("#sponsorMailto");
+    if (ml) ml.setAttribute("href", "mailto:" + SPONSOR_EMAIL + "?subject=" + encodeURIComponent("free-stack sponsor inquiry"));
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
+    var co = $("#sponsorCompany"); if (co) co.focus();
+  }
+  function closeSponsorDialog() {
+    var dlg = $("#sponsorDialog");
+    if (!dlg) return;
+    if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  }
+  function showSponsorError(key) {
+    var err = $("#sponsorError");
+    if (!err) return;
+    err.textContent = t(key || "sponsorErrNet");
+    err.hidden = false;
+  }
+  function submitSponsorInquiry() {
+    var companyEl = $("#sponsorCompany"), emailEl = $("#sponsorEmail"), areaEl = $("#sponsorArea"), msgEl = $("#sponsorMessage");
+    var btn = $("#sponsorSubmit");
+    if (!companyEl || !emailEl || !msgEl || !btn) return;
+    var company = String(companyEl.value || "").trim();
+    var email = String(emailEl.value || "").trim().toLowerCase();
+    var area = areaEl ? areaEl.value : "other";
+    var message = String(msgEl.value || "").trim();
+    var err = $("#sponsorError"); if (err) { err.hidden = true; err.textContent = ""; }
+    var st = $("#sponsorStatus"); if (st) st.hidden = true;
+    if (!company) { showSponsorError("sponsorErrCompany"); companyEl.focus(); return; }
+    if (!EMAIL_RE.test(email) || email.length > 254) { showSponsorError("sponsorErrEmail"); emailEl.focus(); return; }
+    if (message.length < 2) { showSponsorError("sponsorErrMessage"); msgEl.focus(); return; }
+    btn.disabled = true;
+    btn.textContent = t("sponsorWorking");
+    fetch("/api/sponsor-inquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ company: company, email: email, area: area, message: message, lang: state.lang })
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: "bad_response" }; });
+    }).then(function (d) {
+      btn.disabled = false;
+      btn.textContent = t("sponsorSend");
+      if (d && d.ok) {
+        companyEl.value = "";
+        msgEl.value = "";
+        if (st) { st.hidden = false; st.textContent = t("sponsorOk"); }
+      } else if (d && d.error === "invalid_email") showSponsorError("sponsorErrEmail");
+      else if (d && d.error === "invalid_company") showSponsorError("sponsorErrCompany");
+      else if (d && d.error === "invalid_message") showSponsorError("sponsorErrMessage");
+      else showSponsorError("sponsorErrNet");
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = t("sponsorSend");
+      showSponsorError("sponsorErrNet");
+    });
+  }
+  function wireSponsor() {
+    var openBtn = $("#sponsorOpenBtn");
+    if (openBtn) openBtn.addEventListener("click", openSponsorDialog);
+    var dlg = $("#sponsorDialog");
+    var closeBtn = $("#sponsorClose");
+    if (closeBtn) closeBtn.addEventListener("click", closeSponsorDialog);
+    if (dlg) dlg.addEventListener("click", function (e) { if (e.target === dlg) closeSponsorDialog(); });
+    var form = $("#sponsorForm");
+    if (form) form.addEventListener("submit", function (e) { e.preventDefault(); submitSponsorInquiry(); });
   }
 
   /* ---------- cloud sync (auth) ---------- */
@@ -907,6 +984,7 @@
       renderCatalog();
     });
     wireSubscribe();
+    wireSponsor();
 
     /* auth dialog */
     var authDlg = $("#authDialog");

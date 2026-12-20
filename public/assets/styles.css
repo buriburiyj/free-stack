@@ -186,14 +186,22 @@ h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
 .card-meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:9px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .empty{color:var(--muted);font-size:14px;padding:20px 0}
 
-/* ---------- subscribe ---------- */
-.subscribe-panel{max-width:720px}
-#sub-form{display:flex;gap:10px;flex-wrap:wrap}
-.sub-input{flex:1;min-width:220px;font:inherit;font-size:14px;padding:11px 13px;min-height:46px;border:1px solid var(--border-2);border-radius:10px;background:var(--surface);color:var(--text);transition:border-color .15s,box-shadow .15s}
-.sub-status{min-height:22px;font-size:13px;margin:10px 0 4px;color:var(--ok)}
+/* ---------- subscribe box ---------- */
+.subscribe-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:16px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-card)}
+.sub-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.sub-copy strong{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.sub-copy span{font-size:12.5px;color:var(--muted);line-height:1.5}
+.sub-form{display:flex;align-items:center;gap:8px;flex:1 1 320px;max-width:440px;min-width:0}
+.sub-input{flex:1;min-width:0;font:inherit;font-size:14px;padding:0 12px;min-height:42px;border:1px solid var(--border-2);border-radius:10px;background:var(--surface);color:var(--text);transition:border-color .15s,box-shadow .15s}
+.sub-btn{flex:none;min-height:42px;padding:8px 16px}
+.sub-status{flex-basis:100%;min-height:0;font-size:12.5px;font-weight:600;margin:0;color:var(--ok)}
+.sub-status:empty{display:none}
 .sub-status.err{color:var(--bad)}
 .fine{font-size:12px;color:var(--muted);margin:4px 0 0}
+.subscribe-box .fine{flex-basis:100%;margin:0}
 .fine.links{display:flex;gap:8px;flex-wrap:wrap}
+.foot-linkbtn{border:0;background:transparent;padding:3px 0;font:inherit;font-size:inherit;color:var(--accent);cursor:pointer;line-height:1.4}
+.foot-linkbtn:hover{text-decoration:underline}
 
 /* ---------- excluded ---------- */
 .excluded-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
@@ -244,6 +252,8 @@ h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
   .cost-note{font-size:11.5px}
   .brand-sub{max-width:150px}
   .code{max-height:300px;padding:14px;font-size:12px}
+  .subscribe-box{padding:14px}
+  .sub-form{max-width:none}
   .sub-input{font-size:16px}
   .grid{grid-template-columns:minmax(0,1fr)}
   .excluded-list{grid-template-columns:minmax(0,1fr)}
@@ -282,6 +292,12 @@ h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
 .auth-field > span{font-size:12px;font-weight:700;color:var(--text-2)}
 .auth-field input{width:100%;height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
 .auth-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sponsor-dialog .auth-field select,.sponsor-dialog .auth-field textarea{width:100%;padding:0 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.sponsor-dialog .auth-field select{height:42px}
+.sponsor-dialog .auth-field textarea{padding:10px 12px;min-height:84px;resize:vertical;line-height:1.5}
+.sponsor-dialog .auth-field select:focus,.sponsor-dialog .auth-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sponsor-mailto{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.sponsor-mailto a{font-weight:700;word-break:break-all}
 .auth-error{margin-top:12px;padding:9px 11px;border-radius:10px;background:var(--bad-bg);color:var(--bad);font-size:12.5px;font-weight:600;line-height:1.45}
 .auth-submit{width:100%;margin-top:14px}
 .auth-or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:11.5px}
@@ -326,4 +342,5 @@ h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
   .pwa-bar-in{padding:9px 9px 9px 11px;gap:8px}
   .pwa-install{height:34px;padding:0 11px;font-size:12px}
   .auth-field input{font-size:16px}
+  .sponsor-dialog .auth-field select,.sponsor-dialog .auth-field textarea{font-size:16px}
 }

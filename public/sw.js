@@ -1,5 +1,5 @@
 /* free-stack service worker — offline app shell. Never caches /api/* (subscribe / auth). */
-const CACHE = "freestack-v1";
+const CACHE = "freestack-v2";
 const PRECACHE = [
   "/",
   "/index.html",

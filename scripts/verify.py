@@ -164,19 +164,37 @@ def main():
             if mode == "abort":
                 route.abort()
                 return
-            if mode == "ok_pending":
-                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "subscribed": True, "welcome": "pending_no_key", "updated": False}))
-            elif mode == "ok_sent":
-                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "subscribed": True, "welcome": "sent", "updated": False}))
-            elif mode == "ok_failed":
-                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "subscribed": True, "welcome": "failed", "updated": False}))
-            elif mode == "err_upstream":
-                route.fulfill(status=502, content_type="application/json", body=json.dumps({"ok": False, "error": "upstream_unreachable"}))
+            if mode == "ok":
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "subscribed": True, "duplicate": False, "updated": False, "email": body.get("email"), "total_subscribers": 3}))
+            elif mode == "ok_dup":
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "subscribed": True, "duplicate": True, "updated": True, "email": body.get("email"), "total_subscribers": 3}))
+            elif mode == "err_server":
+                route.fulfill(status=500, content_type="application/json", body=json.dumps({"ok": False, "error": "kv_not_bound"}))
             elif mode == "err_email":
                 route.fulfill(status=400, content_type="application/json", body=json.dumps({"ok": False, "error": "invalid_email"}))
             else:
-                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "welcome": "pending"}))
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "subscribed": True, "duplicate": False, "total_subscribers": 1}))
         ctx.route("**/api/subscribe", route_sub)
+        sp_mock = {"mode": "ok", "requests": []}
+
+        def route_sponsor(route):
+            if route.request.method == "OPTIONS":
+                route.fulfill(status=204)
+                return
+            try:
+                body = json.loads(route.request.post_data or "{}")
+            except Exception:
+                body = {}
+            sp_mock["requests"].append(body)
+            mode = sp_mock["mode"]
+            if mode == "abort":
+                route.abort()
+                return
+            if mode == "ok":
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "received": True, "id": "sp_test_1", "mailto": "yjunclaude@gmail.com"}))
+            else:
+                route.fulfill(status=500, content_type="application/json", body=json.dumps({"ok": False, "error": "kv_not_bound"}))
+        ctx.route("**/api/sponsor-inquiry", route_sponsor)
 
         page = ctx.new_page()
         b = new_bucket()
@@ -353,29 +371,27 @@ def main():
         # ---------- subscribe (mocked) ----------
         check("desktop console errors before subscribe == 0", len(b["console"]) == 0, b["console"][:5])
         page.locator("#alerts").scroll_into_view_if_needed()
+        check("subscribe box title", "매주 신규 0원 스택·한도 변경 알림" in page.inner_text("#subTitle"), page.inner_text("#subTitle"))
+        check("subscribe box sits at bottom after excluded", page.evaluate("()=>{const a=document.getElementById('alerts'), e=document.getElementById('excluded'); return !!(e.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);}"))
+        check("subscribe box single row on desktop", abs(page.locator("#sub-form").bounding_box()["y"] - page.locator(".sub-copy").bounding_box()["y"]) < 70, (page.locator(".sub-copy").bounding_box(), page.locator("#sub-form").bounding_box()))
         n_before = len(sub_mock["requests"])
         page.fill("#sub-email", "not-an-email")
         page.click("#sub-btn")
         page.wait_for_timeout(200)
         check("invalid email shows error, no request", "이메일 주소를 확인" in page.inner_text("#sub-status") and len(sub_mock["requests"]) == n_before, page.inner_text("#sub-status"))
-        sub_mock["mode"] = "ok_pending"
+        sub_mock["mode"] = "ok"
         page.fill("#sub-email", "tester@example.com")
         page.click("#sub-btn")
         page.wait_for_timeout(500)
-        check("subscribe ok_pending message", "구독 저장 완료" in page.inner_text("#sub-status"), page.inner_text("#sub-status"))
+        check("subscribe ok message", "구독 완료" in page.inner_text("#sub-status"), page.inner_text("#sub-status"))
         check("subscribe request body", len(sub_mock["requests"]) == n_before + 1 and sub_mock["requests"][-1].get("email") == "tester@example.com" and sub_mock["requests"][-1].get("lang") == "ko", sub_mock["requests"][-1:])
-        check("email input cleared after success", page.input_value("#sub-email") == "")
-        sub_mock["mode"] = "ok_sent"
-        page.fill("#sub-email", "tester2@example.com")
+        check("email input kept after success", page.input_value("#sub-email") == "tester@example.com", page.input_value("#sub-email"))
+        check("sub email remembered", page.evaluate("localStorage.getItem('freestack_sub_email')") == "tester@example.com")
+        sub_mock["mode"] = "ok_dup"
         page.click("#sub-btn")
         page.wait_for_timeout(500)
-        check("subscribe ok_sent message", "환영 메일" in page.inner_text("#sub-status"), page.inner_text("#sub-status"))
-        sub_mock["mode"] = "ok_failed"
-        page.fill("#sub-email", "tester3@example.com")
-        page.click("#sub-btn")
-        page.wait_for_timeout(500)
-        check("subscribe ok_failed message", "보류" in page.inner_text("#sub-status"), page.inner_text("#sub-status"))
-        sub_mock["mode"] = "err_upstream"
+        check("subscribe duplicate message", "이미 구독 중" in page.inner_text("#sub-status"), page.inner_text("#sub-status"))
+        sub_mock["mode"] = "err_server"
         page.fill("#sub-email", "tester4@example.com")
         page.click("#sub-btn")
         page.wait_for_timeout(500)
@@ -388,11 +404,52 @@ def main():
         check("sub button re-enabled", not page.is_disabled("#sub-btn"))
         page.screenshot(path=str(shots / "desktop_07_alerts.png"), full_page=False)
 
+        # ---------- sponsor inquiry (mocked) ----------
+        page.locator("#sponsorOpenBtn").scroll_into_view_if_needed()
+        check("footer sponsor button label", page.inner_text("#sponsorOpenBtn").strip() == "스폰서·광고 문의", page.inner_text("#sponsorOpenBtn"))
+        page.click("#sponsorOpenBtn")
+        page.wait_for_timeout(200)
+        check("sponsor dialog opens", page.evaluate("document.getElementById('sponsorDialog').open"))
+        check("sponsor dialog shows 4 fields", all(page.is_visible(s) for s in ["#sponsorCompany", "#sponsorEmail", "#sponsorArea", "#sponsorMessage"]))
+        check("sponsor mailto fallback link", "mailto:yjunclaude@gmail.com" in (page.get_attribute("#sponsorMailto", "href") or ""), page.get_attribute("#sponsorMailto", "href"))
+        page.screenshot(path=str(shots / "desktop_13_sponsor_dialog.png"), full_page=False)
+        page.click("#sponsorSubmit")
+        page.wait_for_timeout(150)
+        check("sponsor empty company error, no request", "회사·서비스명" in page.inner_text("#sponsorError") and len(sp_mock["requests"]) == 0, page.inner_text("#sponsorError"))
+        page.fill("#sponsorCompany", "테스트 스타트업")
+        page.fill("#sponsorEmail", "bad-email")
+        page.click("#sponsorSubmit")
+        page.wait_for_timeout(150)
+        check("sponsor bad email error", "이메일 형식" in page.inner_text("#sponsorError"), page.inner_text("#sponsorError"))
+        page.fill("#sponsorEmail", "partner@example.com")
+        page.fill("#sponsorMessage", "a")
+        page.click("#sponsorSubmit")
+        page.wait_for_timeout(150)
+        check("sponsor short message error", "2자 이상" in page.inner_text("#sponsorError"), page.inner_text("#sponsorError"))
+        page.fill("#sponsorMessage", "상단에 스폰서 슬롯을 제안드립니다.")
+        page.select_option("#sponsorArea", "slot")
+        sp_mock["mode"] = "ok"
+        page.click("#sponsorSubmit")
+        page.wait_for_timeout(500)
+        check("sponsor submit ok message", "접수" in page.inner_text("#sponsorStatus"), page.inner_text("#sponsorStatus"))
+        check("sponsor request body", len(sp_mock["requests"]) == 1 and sp_mock["requests"][-1].get("company") == "테스트 스타트업" and sp_mock["requests"][-1].get("email") == "partner@example.com" and sp_mock["requests"][-1].get("area") == "slot" and sp_mock["requests"][-1].get("lang") == "ko" and "스폰서 슬롯" in sp_mock["requests"][-1].get("message", ""), sp_mock["requests"][-1:])
+        check("sponsor company+message cleared after ok", page.input_value("#sponsorCompany") == "" and page.input_value("#sponsorMessage") == "")
+        page.fill("#sponsorCompany", "테스트 스타트업2")
+        page.fill("#sponsorMessage", "제휴 제안 내용입니다.")
+        sp_mock["mode"] = "err_server"
+        page.click("#sponsorSubmit")
+        page.wait_for_timeout(500)
+        check("sponsor server error shows mailto guidance", "직접 보내" in page.inner_text("#sponsorError"), page.inner_text("#sponsorError"))
+        check("sponsor submit button re-enabled", not page.is_disabled("#sponsorSubmit"))
+        page.click("#sponsorClose")
+        page.wait_for_timeout(150)
+        check("sponsor dialog closes", not page.evaluate("document.getElementById('sponsorDialog').open"))
+
         # excluded
         check("excluded 6 items", page.locator("#excluded-list li").count() == 6, page.locator("#excluded-list li").count())
 
         # console errors desktop (expected 502/abort from mocked subscribe failure tests ignored)
-        unexpected = [m for m in b["console"] if "502" not in m and "ERR_FAILED" not in m]
+        unexpected = [m for m in b["console"] if "502" not in m and "500" not in m and "ERR_FAILED" not in m]
         check("desktop console errors (excluding mocked subscribe failures) == 0", len(unexpected) == 0, unexpected[:5])
         check("desktop page errors == 0", len(b["pageerror"]) == 0, b["pageerror"][:5])
 
@@ -552,6 +609,7 @@ def main():
         IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
         mctx = browser.new_context(locale="ko-KR", viewport={"width": 390, "height": 844}, user_agent=IPHONE_UA, is_mobile=True, has_touch=True, device_scale_factor=2)
         mctx.route("**/api/subscribe", route_sub)
+        mctx.route("**/api/sponsor-inquiry", route_sponsor)
         mpage = mctx.new_page()
         mb = new_bucket()
         attach(mpage, mb)
@@ -591,6 +649,9 @@ def main():
 
         mpage.locator("#alerts").scroll_into_view_if_needed()
         check("mobile alerts overflow == 0", overflow(mpage) <= 0, overflow(mpage))
+        check("mobile subscribe box title", "매주 신규 0원 스택·한도 변경 알림" in mpage.inner_text("#subTitle"), mpage.inner_text("#subTitle"))
+        sbox = mpage.locator(".subscribe-box").bounding_box()
+        check("mobile subscribe box inside viewport", sbox is not None and sbox["x"] >= 0 and sbox["x"] + sbox["width"] <= 390, sbox)
         mpage.screenshot(path=str(shots / "mobile_06_alerts.png"))
 
         # PWA dismiss persists
@@ -600,6 +661,15 @@ def main():
         mpage.reload(wait_until="networkidle")
         mpage.wait_for_selector("#catalog-grid .card", timeout=15000)
         check("mobile pwa stays hidden after reload", not mpage.is_visible("#pwaBar"))
+        mpage.locator("#sponsorOpenBtn").scroll_into_view_if_needed()
+        mpage.click("#sponsorOpenBtn")
+        mpage.wait_for_timeout(200)
+        sdbox = mpage.locator("#sponsorDialog").bounding_box()
+        check("mobile sponsor dialog opens + fits viewport", mpage.evaluate("document.getElementById('sponsorDialog').open") and sdbox is not None and sdbox["x"] >= 0 and sdbox["x"] + sdbox["width"] <= 390 and sdbox["y"] >= 0 and sdbox["y"] + sdbox["height"] <= 844 and overflow(mpage) <= 0, sdbox)
+        mpage.screenshot(path=str(shots / "mobile_10_sponsor_dialog.png"))
+        mpage.click("#sponsorClose")
+        mpage.wait_for_timeout(150)
+        check("mobile sponsor dialog closes", not mpage.evaluate("document.getElementById('sponsorDialog').open"))
 
         if not args.serve:
             ta_path = shots / "test_account.json"
@@ -656,7 +726,20 @@ def main():
         check("live index.html 200", st == 200 and "free-stack" in body)
         # auth / sync API
         st, hd, body = http_req(base + "api/health")
-        check("live API health auth+google configured", st == 200 and '"auth_configured":true' in body and '"google_configured":true' in body, (st, body[:160]))
+        check("live API health auth+google+subscribe+sponsor configured", st == 200 and '"auth_configured":true' in body and '"google_configured":true' in body and '"subscribe_configured":true' in body and '"sponsor_configured":true' in body, (st, body[:200]))
+        # sponsor inquiry API (non-mutating)
+        sp_api = base + "api/sponsor-inquiry"
+        st, hd, body = http_req(sp_api, "GET")
+        check("live sponsor GET -> 405 json", st == 405 and "method_not_allowed" in body, (st, body[:120]))
+        st, hd, body = http_req(sp_api, "OPTIONS", headers={"Origin": "https://yjun-free-stack.pages.dev", "Access-Control-Request-Method": "POST"})
+        acao = {k.lower(): v for k, v in hd.items()}.get("access-control-allow-origin", "")
+        check("live sponsor OPTIONS -> 204 + ACAO", st == 204 and acao == "https://yjun-free-stack.pages.dev", (st, acao))
+        st, hd, body = http_req(sp_api, "POST", data=json.dumps({"company": "", "email": "a@b.co", "message": "hello"}).encode(), headers={"Content-Type": "application/json", "Origin": "https://yjun-free-stack.pages.dev"})
+        check("live sponsor POST empty company -> 400 invalid_company", st == 400 and "invalid_company" in body, (st, body[:120]))
+        st, hd, body = http_req(sp_api, "POST", data=json.dumps({"company": "Test", "email": "bad", "message": "hello"}).encode(), headers={"Content-Type": "application/json", "Origin": "https://yjun-free-stack.pages.dev"})
+        check("live sponsor POST bad email -> 400 invalid_email", st == 400 and "invalid_email" in body, (st, body[:120]))
+        st, hd, body = http_req(sp_api, "POST", data=json.dumps({"company": "Test", "email": "a@b.co", "message": "a"}).encode(), headers={"Content-Type": "application/json", "Origin": "https://yjun-free-stack.pages.dev"})
+        check("live sponsor POST short message -> 400 invalid_message", st == 400 and "invalid_message" in body, (st, body[:120]))
         st, hd, body = http_req(base + "api/auth/me")
         check("live API me without token -> 401", st == 401 and "unauthorized" in body, (st, body[:120]))
         st, hd, body = http_req(base + "api/user/sync", "POST", data=b"{}", headers={"Content-Type": "application/json"})
