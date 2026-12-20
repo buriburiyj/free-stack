@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yjun-free-stack.pages.dev/sitemap.xml

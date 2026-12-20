@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>free-stack — 0원 풀스택 조합기 · 카드 없이 호스팅·DB·메일·AI 조합</title>
+<meta name="description" content="카드 등록 없이 0원으로 조립하는 풀스택 스택 빌더. Cloudflare·Supabase·Neon·Resend·Groq·Gemini 등 무료 티어 36종의 한도와 함정을 공식 문서로 확인해 정리했습니다." />
+<link rel="canonical" href="https://yjun-free-stack.pages.dev/" />
+<meta name="robots" content="index,follow" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="free-stack" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:title" content="free-stack — 0원 풀스택 조합기" />
+<meta property="og:description" content="호스팅·백엔드·DB·인증·메일·AI API를 카드 없이 0원으로 조합. 무료 티어 36종의 한도·함정과 스타터 설정 복사까지." />
+<meta property="og:url" content="https://yjun-free-stack.pages.dev/" />
+<meta property="og:image" content="https://yjun-free-stack.pages.dev/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="free-stack — 0원 풀스택 조합기" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="free-stack — 0원 풀스택 조합기" />
+<meta name="twitter:description" content="카드 없이 0원으로 호스팅·백엔드·DB·인증·메일·AI API 조합. 무료 티어 36종 한도·함정 정리." />
+<meta name="twitter:image" content="https://yjun-free-stack.pages.dev/og-image.png" />
+<meta name="twitter:image:alt" content="free-stack — 0원 풀스택 조합기" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "free-stack — 0원 풀스택 조합기",
+  "url": "https://yjun-free-stack.pages.dev/",
+  "description": "카드 등록 없이 0원으로 조합하는 풀스택 스택 빌더 겸 무료 티어 카탈로그. 호스팅·백엔드·DB·인증·메일·AI API 36종의 한도와 함정, 스타터 설정 복사, 무료 스택 변동 이메일 알림.",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "Free Tier Directory",
+  "operatingSystem": "Web",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["ko", "en", "ja"],
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "featureList": [
+    "0원 풀스택 조합기 (프리셋 4종 + 프롬프트별 0원 스택)",
+    "스타터 설정(wrangler.toml·.env.example·아키텍처 요약) 원클릭 복사",
+    "무료 티어 카탈로그 36종과 카드·유휴 슬립·가입 난이도 필터",
+    "free-ai 무료 AI API 실시간 레이더 연동",
+    "무료 티어 변동 이메일 알림"
+  ],
+  "author": { "@type": "Person", "name": "Yune", "url": "https://github.com/buriburiyj" },
+  "sameAs": ["https://github.com/buriburiyj/free-stack", "https://yjun-free-ai.pages.dev/"]
+}
+</script>
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem("freestack_theme");
+    if (!t) t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body id="top">
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand-wrap">
+      <a class="brand" href="#top">free-stack</a>
+      <span class="brand-sub" data-i18n="brandSub">0원 풀스택 조합기</span>
+    </div>
+    <div class="top-actions">
+      <a class="btn sm ghost" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a>
+      <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="langLabel">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button type="button" class="btn sm" id="theme-btn" title="Theme">다크</button>
+    </div>
+  </div>
+  <nav class="wrap subnav" aria-label="Sections">
+    <a href="#builder" data-i18n="navBuilder">조합기</a>
+    <a href="#catalog" data-i18n="navCatalog">카탈로그</a>
+    <a href="#alerts" data-i18n="navAlerts">알림 구독</a>
+    <a href="#excluded" data-i18n="navExcluded">제외 목록</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="wrap hero">
+    <div class="kicker mono" data-i18n="kicker">FREE TIER DIRECTORY · VERIFIED 2026-12-20</div>
+    <h1><span data-i18n="heroTitle1">카드 없이 조립하는</span> <span class="hl" data-i18n="heroTitle2">0원 풀스택</span></h1>
+    <p class="lede" data-i18n="heroLede">호스팅·백엔드·DB·인증·메일·AI API를 카드 등록 없이 0원으로 조합합니다. 모든 한도는 공식 문서에서 직접 확인했고, 함정은 미리 적어 두었습니다.</p>
+    <div class="hero-stats" aria-live="polite">
+      <div class="stat"><b id="stat-items">36</b><span data-i18n="statItems">무료 티어</span></div>
+      <div class="stat"><b id="stat-cats">5</b><span data-i18n="statCats">카테고리</span></div>
+      <div class="stat"><b id="stat-presets">4</b><span data-i18n="statPresets">프리셋</span></div>
+      <div class="stat"><b>₩0</b><span data-i18n="statCost">월 예상 비용</span></div>
+    </div>
+    <a class="crossban" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">
+      <span class="cross-tag" data-i18n="crossBadge">자매 사이트</span>
+      <span class="cross-body">
+        <strong data-i18n="crossTitle">free-ai — 무료 AI API 실시간 레이더</strong>
+        <span data-i18n="crossDesc">카드 없이 쓰는 무료 AI 모델·제공사의 생존 상태를 6시간마다 실측합니다. 이 사이트 AI 카테고리와 같은 데이터를 씁니다.</span>
+      </span>
+      <span class="cross-cta" data-i18n="crossCta">free-ai 열기 ↗</span>
+    </a>
+  </section>
+
+  <!-- 01 Builder -->
+  <section class="wrap section" id="builder">
+    <div class="sec-head">
+      <span class="sec-no mono">01</span>
+      <div>
+        <h2 data-i18n="builderTitle">0원 풀스택 조합기</h2>
+        <p class="sec-desc" data-i18n="builderDesc">만들고 싶은 서비스를 고르면 호스팅·백엔드·DB·인증·메일·AI API를 0원 조합으로 맞춰 줍니다. 스타터 설정은 클릭 한 번으로 복사됩니다.</p>
+      </div>
+    </div>
+
+    <div class="chip-row" id="preset-row" role="group" aria-label="Presets">
+      <button type="button" class="chip preset" data-preset="ai" aria-pressed="true" data-i18n="presetAi">AI 웹앱/챗봇</button>
+      <button type="button" class="chip preset" data-preset="saas" aria-pressed="false" data-i18n="presetSaas">풀스택 SaaS</button>
+      <button type="button" class="chip preset" data-preset="bot" aria-pressed="false" data-i18n="presetBot">상시 실행 봇</button>
+      <button type="button" class="chip preset" data-preset="static" aria-pressed="false" data-i18n="presetStatic">정적 사이트/블로그</button>
+    </div>
+    <div class="chip-row opt-row" id="opt-row" role="group" aria-label="Options">
+      <button type="button" class="chip opt" data-opt="freeOnly" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="optFreeOnly">카드 등록 불필요만</span></button>
+      <button type="button" class="chip opt" data-opt="alwaysOn" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="optAlwaysOn">24시간 무중단</span></button>
+      <button type="button" class="chip opt" data-opt="easySignup" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="optEasySignup">이메일/GitHub만으로 시작</span></button>
+    </div>
+
+    <p class="preset-sum" id="preset-sum"></p>
+
+    <div class="builder-grid">
+      <div class="panel stack-panel">
+        <div class="cost-line">
+          <span class="cost mono">₩0</span>
+          <span class="cost-label" data-i18n="costLabel">/ 월 예상 비용</span>
+          <span class="cost-note" data-i18n="costNote">무료 한도 안에서 쓸 때 기준 · 카드 등록 0회</span>
+        </div>
+        <h3 class="panel-h" data-i18n="slotsTitle">추천 스택</h3>
+        <div class="slots" id="stack-slots"></div>
+        <div class="extras" id="stack-extras"></div>
+        <ul class="notes" id="stack-notes"></ul>
+      </div>
+      <div class="panel limits-panel">
+        <h3 class="panel-h" data-i18n="limitsTitle">주의할 한계</h3>
+        <ul class="limits" id="limits-list"></ul>
+      </div>
+    </div>
+
+    <div class="panel starter-panel">
+      <div class="starter-head">
+        <h3 class="panel-h" data-i18n="starterTitle">스타터 설정 — 클릭해서 복사</h3>
+        <div class="starter-actions">
+          <button type="button" class="btn sm" id="copy-all" data-i18n="copyAll">전체 복사</button>
+        </div>
+      </div>
+      <div class="tabs" id="starter-tabs" role="tablist">
+        <button type="button" class="tab" role="tab" data-file="wrangler" aria-selected="true">wrangler.toml</button>
+        <button type="button" class="tab" role="tab" data-file="env" aria-selected="false">.env.example</button>
+        <button type="button" class="tab" role="tab" data-file="arch" aria-selected="false" data-i18n="tabArch">아키텍처 요약</button>
+      </div>
+      <pre class="code" id="code-block" tabindex="0"><code id="code-view"></code></pre>
+      <div class="starter-foot">
+        <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+        <button type="button" class="btn primary sm" id="copy-active" data-i18n="copyFile">이 파일 복사</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 Catalog -->
+  <section class="wrap section" id="catalog">
+    <div class="sec-head">
+      <span class="sec-no mono">02</span>
+      <div>
+        <h2 data-i18n="catalogTitle">무료 스택 카탈로그</h2>
+        <p class="sec-desc" data-i18n="catalogDesc">카테고리·필터로 추려 보세요. 한도는 확인일 기준 공식 문서 숫자이고, 함정은 무료 티어에서 가장 많이 밟는 지점입니다.</p>
+      </div>
+    </div>
+
+    <div class="chip-row cat-row" id="cat-row" role="group" aria-label="Categories">
+      <button type="button" class="chip cat" data-cat="all" aria-pressed="true" data-i18n="catAll">전체</button>
+      <button type="button" class="chip cat" data-cat="hosting" aria-pressed="false" data-i18n="catHosting">Frontend/Hosting</button>
+      <button type="button" class="chip cat" data-cat="backend" aria-pressed="false" data-i18n="catBackend">Backend/Server</button>
+      <button type="button" class="chip cat" data-cat="database" aria-pressed="false" data-i18n="catDatabase">Database</button>
+      <button type="button" class="chip cat" data-cat="auth-email" aria-pressed="false" data-i18n="catAuthEmail">Auth &amp; Email</button>
+      <button type="button" class="chip cat" data-cat="ai" aria-pressed="false" data-i18n="catAi">AI API</button>
+    </div>
+    <div class="filter-bar">
+      <div class="chip-row filter-row" id="filter-row" role="group" aria-label="Filters">
+        <button type="button" class="chip filter" data-filter="card" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="filterCard">카드 등록 불필요</span></button>
+        <button type="button" class="chip filter" data-filter="alwaysOn" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="filterAlwaysOn">24시간 무중단</span></button>
+        <button type="button" class="chip filter" data-filter="easySignup" aria-pressed="false"><span class="tick" aria-hidden="true"></span><span data-i18n="filterEasySignup">이메일/GitHub만으로 시작</span></button>
+      </div>
+      <div class="search-wrap">
+        <input type="search" id="catalog-search" class="search" autocomplete="off" placeholder="이름 · 한도 · 함정 검색" data-i18n-ph="searchPlaceholder" aria-label="Search" />
+        <span class="count mono" id="catalog-count">36 / 36</span>
+      </div>
+    </div>
+
+    <div class="ai-cross" id="ai-cross" hidden>
+      <div>
+        <strong data-i18n="aiCrossTitle">AI API는 free-ai에서 실시간 실측 중</strong>
+        <p data-i18n="aiCrossDesc">무료 모델 148종·제공사 36곳의 상태를 6시간마다 확인합니다. 무료 모델은 자주 바뀌니 실제 호출 전에 free-ai에서 최신 목록을 확인하세요.</p>
+      </div>
+      <a class="btn sm primary" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a>
+    </div>
+
+    <div class="grid" id="catalog-grid"></div>
+    <p class="empty" id="catalog-empty" hidden data-i18n="emptyFilter">조건에 맞는 항목이 없습니다. 필터를 하나 해제해 보세요.</p>
+  </section>
+
+  <!-- 03 Alerts -->
+  <section class="wrap section" id="alerts">
+    <div class="sec-head">
+      <span class="sec-no mono">03</span>
+      <div>
+        <h2 data-i18n="alertsTitle">무료 티어 변동 알림</h2>
+        <p class="sec-desc" data-i18n="alertsDesc">무료 한도가 줄거나 사라지면 이메일로 알려드려요. free-ai 알림 목록에 함께 등록됩니다. 광고 없음 · 언제든 해지.</p>
+      </div>
+    </div>
+    <div class="panel subscribe-panel">
+      <form id="sub-form" novalidate>
+        <label class="sr-only" for="sub-email">Email</label>
+        <input type="email" id="sub-email" class="sub-input" required maxlength="254" autocomplete="email" placeholder="you@example.com" data-i18n-ph="alertsPlaceholder" />
+        <button type="submit" class="btn primary" id="sub-btn" data-i18n="alertsBtn">구독</button>
+      </form>
+      <p class="sub-status" id="sub-status" role="status" aria-live="polite"></p>
+      <p class="fine" data-i18n="alertsFine">이메일은 구독 저장과 알림 발송에만 쓰여요. free-ai 개인정보 처리방침이 적용됩니다.</p>
+      <p class="fine links">
+        <a href="https://yjun-free-ai.pages.dev/privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">개인정보</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-i18n="freeAiOpen">free-ai 열기 ↗</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 04 Excluded -->
+  <section class="wrap section" id="excluded">
+    <div class="sec-head">
+      <span class="sec-no mono">04</span>
+      <div>
+        <h2 data-i18n="excludedTitle">확인 후 제외한 후보</h2>
+        <p class="sec-desc" data-i18n="excludedDesc">무료로 보이지만 2026-12 기준 조건이 바뀌었거나 종료 예정인 곳입니다. 카탈로그에는 넣지 않았어요.</p>
+      </div>
+    </div>
+    <ul class="excluded-list" id="excluded-list"></ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <p data-i18n="footerNote">모든 한도는 2026-12-20 공식 문서·직접 호출 기준으로 확인했고 언제든 바뀔 수 있어요.</p>
+    <nav class="footer-links">
+      <a href="https://github.com/buriburiyj/free-stack" target="_blank" rel="noopener" data-i18n="footerRepo">GitHub 저장소</a>
+      <a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a>
+      <a href="https://buriburiyj.github.io/" target="_blank" rel="noopener" data-i18n="footerLab">Yjun Lab</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="./assets/data.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>
