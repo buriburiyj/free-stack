@@ -204,7 +204,7 @@ def main():
 
         # hero + meta
         check("desktop title ko", "0원 풀스택 조합기" in page.title(), page.title())
-        check("hero stat items=36", page.inner_text("#stat-items").strip() == "36", page.inner_text("#stat-items"))
+        check("hero stat items=38", page.inner_text("#stat-items").strip() == "38", page.inner_text("#stat-items"))
         check("hero stat cats=5", page.inner_text("#stat-cats").strip() == "5")
         check("hero stat presets=4", page.inner_text("#stat-presets").strip() == "4")
         check("desktop header login button visible", page.is_visible("#authBtn") and page.inner_text("#authBtn").strip() == "로그인", page.inner_text("#authArea"))
@@ -285,8 +285,8 @@ def main():
 
         # ---------- catalog ----------
         page.locator("#catalog").scroll_into_view_if_needed()
-        check("catalog initial 36 cards", page.locator("#catalog-grid .card").count() == 36, page.locator("#catalog-grid .card").count())
-        check("catalog count text 36/36", "36 / 36" in page.inner_text("#catalog-count"), page.inner_text("#catalog-count"))
+        check("catalog initial 38 cards", page.locator("#catalog-grid .card").count() == 38, page.locator("#catalog-grid .card").count())
+        check("catalog count text 38/38", "38 / 38" in page.inner_text("#catalog-count"), page.inner_text("#catalog-count"))
         page.screenshot(path=str(shots / "desktop_04_catalog.png"), full_page=False)
 
         page.click('#cat-row [data-cat="ai"]')
@@ -295,13 +295,13 @@ def main():
         page.screenshot(path=str(shots / "desktop_05_catalog_ai.png"), full_page=False)
 
         page.click('#cat-row [data-cat="database"]')
-        check("database cat 9 cards", page.locator("#catalog-grid .card").count() == 9)
+        check("database cat 10 cards", page.locator("#catalog-grid .card").count() == 10)
         page.click('#filter-row [data-filter="card"]')
-        check("database + no card = 8 cards", page.locator("#catalog-grid .card").count() == 8, page.locator("#catalog-grid .card").count())
+        check("database + no card = 9 cards", page.locator("#catalog-grid .card").count() == 9, page.locator("#catalog-grid .card").count())
         check("no-card filter hides r2", page.locator('#catalog-grid .card[data-id="r2"]').count() == 0)
         page.click('#filter-row [data-filter="card"]')
         page.click('#filter-row [data-filter="alwaysOn"]')
-        check("database + alwaysOn = 6 cards", page.locator("#catalog-grid .card").count() == 6, page.locator("#catalog-grid .card").count())
+        check("database + alwaysOn = 7 cards", page.locator("#catalog-grid .card").count() == 7, page.locator("#catalog-grid .card").count())
         for hidden in ["supabase", "neon", "mongodb-atlas"]:
             check(f"alwaysOn hides {hidden}", page.locator(f'#catalog-grid .card[data-id="{hidden}"]').count() == 0)
         page.click('#filter-row [data-filter="alwaysOn"]')
@@ -323,7 +323,7 @@ def main():
         check("empty state visible", page.is_visible("#catalog-empty") and page.locator("#catalog-grid .card").count() == 0)
         page.fill("#catalog-search", "")
         page.wait_for_timeout(150)
-        check("search cleared back to 36", page.locator("#catalog-grid .card").count() == 36)
+        check("search cleared back to 38", page.locator("#catalog-grid .card").count() == 38)
 
         # card badges sanity: first card cf-pages
         c0 = page.locator('#catalog-grid .card[data-id="cf-pages"]').inner_text()
@@ -340,7 +340,7 @@ def main():
         check("en brand sub", page.inner_text(".brand-sub").strip() == "Zero-cost full-stack builder", page.inner_text(".brand-sub"))
         check("en title", "zero-cost full-stack builder" in page.title().lower(), page.title())
         check("en preset label", "AI web app / chatbot" in page.inner_text('#preset-row [data-preset="ai"]'))
-        check("en catalog count", "/ 36" in page.inner_text("#catalog-count"), page.inner_text("#catalog-count"))
+        check("en catalog count", "/ 38" in page.inner_text("#catalog-count"), page.inner_text("#catalog-count"))
         check("en limit text", "Cloudflare Workers free gives 10 ms CPU" in page.inner_text("#limits-list").replace("Cloudflare Workers free gives 10 ms CPU per request (128 MB). Past it you get Error 1102 — avoid heavy processing or long streaming transforms.", "Cloudflare Workers free gives 10 ms CPU per request (128 MB). Past it you get Error 1102 — avoid heavy processing or long streaming transforms.") or "Workers free" in page.inner_text("#limits-list"), page.inner_text("#limits-list")[:100])
         check("en slot label", page.inner_text('#stack-slots [data-slot="hosting"] .slot-label').strip() == "Hosting")
         page.select_option("#lang-select", "ja")
@@ -446,7 +446,7 @@ def main():
         check("sponsor dialog closes", not page.evaluate("document.getElementById('sponsorDialog').open"))
 
         # excluded
-        check("excluded 6 items", page.locator("#excluded-list li").count() == 6, page.locator("#excluded-list li").count())
+        check("excluded 7 items", page.locator("#excluded-list li").count() == 7, page.locator("#excluded-list li").count())
 
         # console errors desktop (expected 502/abort from mocked subscribe failure tests ignored)
         unexpected = [m for m in b["console"] if "502" not in m and "500" not in m and "ERR_FAILED" not in m]
@@ -640,7 +640,7 @@ def main():
 
         mpage.locator("#catalog").scroll_into_view_if_needed()
         check("mobile catalog overflow == 0", overflow(mpage) <= 0, overflow(mpage))
-        check("mobile catalog 36 cards", mpage.locator("#catalog-grid .card").count() == 36)
+        check("mobile catalog 38 cards", mpage.locator("#catalog-grid .card").count() == 38)
         mpage.screenshot(path=str(shots / "mobile_04_catalog.png"))
         mpage.click('#cat-row [data-cat="ai"]')
         mpage.wait_for_timeout(150)

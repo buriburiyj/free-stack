@@ -18,9 +18,9 @@
     ja: "free-stack — 0円フルスタック構成ビルダー · カードなしでホスティング・DB・メール・AI"
   };
   var DESCS = {
-    ko: "카드 등록 없이 0원으로 조립하는 풀스택 스택 빌더. Cloudflare·Supabase·Neon·Resend·Groq·Gemini 등 무료 티어 36종의 한도와 함정을 공식 문서로 확인해 정리했습니다.",
-    en: "Zero-cost full-stack builder with no credit card. 36 free tiers — Cloudflare, Supabase, Neon, Resend, Groq, Gemini and more — with quotas and traps checked against official docs.",
-    ja: "カード登録なしで0円に組むフルスタック構成ビルダー。Cloudflare・Supabase・Neon・Resend・Groq・Gemini など無料枠36種の上限と罠を公式ドキュメントで確認してまとめました。"
+    ko: "카드 등록 없이 0원으로 조립하는 풀스택 스택 빌더. Cloudflare·Supabase·Neon·Resend·Groq·Gemini 등 무료 티어 38종의 한도와 함정을 공식 문서로 확인해 정리했습니다.",
+    en: "Zero-cost full-stack builder with no credit card. 38 free tiers — Cloudflare, Supabase, Neon, Resend, Groq, Gemini and more — with quotas and traps checked against official docs.",
+    ja: "カード登録なしで0円に組むフルスタック構成ビルダー。Cloudflare・Supabase・Neon・Resend・Groq・Gemini など無料枠38種の上限と罠を公式ドキュメントで確認してまとめました。"
   };
 
   var state = {

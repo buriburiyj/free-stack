@@ -1,7 +1,7 @@
 # free-stack — 0원 풀스택 조합기
 
 카드 등록 없이 0원으로 조립하는 풀스택 스택 빌더 겸 무료 티어 카탈로그.
-[free-ai](https://yjun-free-ai.pages.dev/)의 자매 사이트로, 호스팅·백엔드·DB·인증·메일·AI API 36종의 무료 한도와 함정을 공식 문서로 확인해 정리했습니다.
+[free-ai](https://yjun-free-ai.pages.dev/)의 자매 사이트로, 호스팅·백엔드·DB·인증·메일·AI API 38종의 무료 한도와 함정을 공식 문서로 확인해 정리했습니다.
 
 - 라이브: https://yjun-free-stack.pages.dev/
 - 자매 사이트: https://yjun-free-ai.pages.dev/
@@ -38,7 +38,7 @@ work/free-stack/
 ├─ public/
 │  ├─ index.html          # 마크업 (초기 텍스트는 한국어, JS가 다국어 적용) + 인증 모달·PWA 배너
 │  ├─ assets/styles.css   # free-ai 패밀리 디자인 토큰 + auth/PWA/toast 스타일
-│  ├─ assets/data.js      # 무료 티어 36종 데이터 + UI 번역(KO/EN/JA, auth·pwa 키 포함)
+│  ├─ assets/data.js      # 무료 티어 38종 데이터 + UI 번역(KO/EN/JA, auth·pwa 키 포함)
 │  ├─ assets/app.js       # 조합기·카탈로그·복사·구독·테마·언어·인증·동기화·PWA·스폰서 문의 로직
 │  ├─ _worker.js          # /api/subscribe·/api/sponsor-inquiry·/api/auth/*·/api/user/sync·/api/health (KV FREESTACK_KV)
 │  ├─ _routes.json        # /api/* 만 Worker로 라우팅

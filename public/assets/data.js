@@ -1,9 +1,9 @@
 /* free-stack — 0원 풀스택 조합기 데이터
- * 모든 무료 티어 수치는 2026-12-20 기준 공식 문서/실측에서 확인한 값만 담았습니다.
+ * 모든 무료 티어 수치는 2026-12-21 기준 공식 문서/실측에서 확인한 값만 담았습니다.
  * 확인일이 다른 항목은 각 항목의 verified 필드에 따로 표시됩니다.
  */
 window.FS_DATA = {
-  verified: "2026-12-20",
+  verified: "2026-12-21",
   siteUrl: "https://yjun-free-stack.pages.dev/",
   freeAiUrl: "https://yjun-free-ai.pages.dev/",
   repoUrl: "https://github.com/buriburiyj/free-stack",
@@ -26,7 +26,7 @@ window.FS_DATA = {
       langLabel: "언어",
       themeToDark: "다크",
       themeToLight: "라이트",
-      kicker: "FREE TIER DIRECTORY · VERIFIED 2026-12-20",
+      kicker: "FREE TIER DIRECTORY · VERIFIED 2026-12-21",
       heroTitle1: "카드 없이 조립하는",
       heroTitle2: "0원 풀스택",
       heroLede: "호스팅·백엔드·DB·인증·메일·AI API를 카드 등록 없이 0원으로 조합합니다. 모든 한도는 공식 문서에서 직접 확인했고, 함정은 미리 적어 두었습니다.",
@@ -92,7 +92,7 @@ window.FS_DATA = {
       searchPlaceholder: "이름 · 한도 · 함정 검색",
       resultsCount: "{n} / {total}개",
       aiCrossTitle: "AI API는 free-ai에서 실시간 실측 중",
-      aiCrossDesc: "무료 모델 148종·제공사 36곳의 상태를 6시간마다 확인합니다. 무료 모델은 자주 바뀌니 실제 호출 전에 free-ai에서 최신 목록을 확인하세요.",
+      aiCrossDesc: "무료 모델 111종·제공사 53곳의 상태를 6시간마다 확인합니다. 무료 모델은 자주 바뀌니 실제 호출 전에 free-ai에서 최신 목록을 확인하세요.",
       badgeCardNone: "카드 불필요",
       badgeCardOptional: "카드 선택",
       badgeCardRequired: "카드 필요",
@@ -145,14 +145,14 @@ window.FS_DATA = {
       sponsorMailto: "또는 직접 이메일:",
       sponsorBoxPill: "스폰서 · 제휴 1자리 모집 중",
       sponsorBoxTitle: "0원 스택을 찾는 개발자·학생에게 브랜드를 노출하세요",
-      sponsorBoxPoint1: "무료 티어 36종을 공식 문서로 직접 확인해 정리 · 스택 조합기 · wrangler.toml/.env 자동 생성",
+      sponsorBoxPoint1: "무료 티어 38종을 공식 문서로 직접 확인해 정리 · 스택 조합기 · wrangler.toml/.env 자동 생성",
       sponsorBoxPoint2: "한국어·영어·일본어 3개 언어 · 매주 새 0원 스택 이메일 알림",
       sponsorBoxPoint3: "월간 방문·노출 지표와 스폰서 단가는 문의 시 안내드려요",
       sponsorBoxBtn: "스폰서 문의 1분 작성 →",
       excludedTitle: "확인 후 제외한 후보",
       excludedDesc: "무료로 보이지만 2026-12 기준 조건이 바뀌었거나 종료 예정인 곳입니다. 카탈로그에는 넣지 않았어요.",
       crossMore: "Yjun Lab의 다른 서비스",
-      footerNote: "모든 한도는 2026-12-20 공식 문서·직접 호출 기준으로 확인했고 언제든 바뀔 수 있어요.",
+      footerNote: "모든 한도는 2026-12-21 공식 문서·직접 호출 기준으로 확인했고 언제든 바뀔 수 있어요.",
       footerRepo: "GitHub 저장소",
       footerLab: "Yjun Lab",
       limWorkersCpu: "Cloudflare Workers 무료는 요청당 CPU 10 ms(128 MB). 초과하면 Error 1102 — 무거운 처리·긴 스트리밍 가공은 피하세요.",
@@ -173,7 +173,7 @@ window.FS_DATA = {
       limOpenrouter: "OpenRouter :free는 분당 20회·하루 50회(누적 $10 충전 이력이 있으면 1,000회). 무료 모델 ID는 수시로 바뀝니다.",
       limAlwaysNote: "무료 한도는 어느 날 갑자기 줄어들 수 있어요. AI API는 free-ai에서 6시간마다 실측합니다.",
       archCost: "월 비용: ₩0 (무료 한도 내)",
-      archVerified: "확인일: 2026-12-20",
+      archVerified: "확인일: 2026-12-21",
       archFlowHead: "## 요청 흐름",
       archLimitsHead: "## 주의 한계",
       archTitle: "# 0원 풀스택 아키텍처 — {preset}",
@@ -182,7 +182,7 @@ window.FS_DATA = {
       flowSaasOn: "브라우저 → Cloudflare Pages → Workers API → D1 → Clerk 세션 → Resend 메일",
       flowBot: "Cron Trigger(5분) → Worker가 AI 호출 → Upstash Redis에 상태 저장 → Brevo로 결과 알림",
       flowStatic: "브라우저 → Cloudflare Pages 정적 파일 → (도메인 메일은 Cloudflare Email Routing으로 Gmail 전달) → 선택: Pollinations 요약 위젯",
-      tomlHeader: "# free-stack 스타터 — {preset} · 월 ₩0 · 확인일 2026-12-20",
+      tomlHeader: "# free-stack 스타터 — {preset} · 월 ₩0 · 확인일 2026-12-21",
       cmCloudflare: "# Cloudflare — `wrangler login`으로 배포 (API 토큰은 선택)",
       cmAiGroq: "# Groq 무료 API — https://console.groq.com/keys",
       cmAiGemini: "# Google AI Studio — https://aistudio.google.com/apikey",
@@ -250,7 +250,7 @@ window.FS_DATA = {
       langLabel: "Language",
       themeToDark: "Dark",
       themeToLight: "Light",
-      kicker: "FREE TIER DIRECTORY · VERIFIED 2026-12-20",
+      kicker: "FREE TIER DIRECTORY · VERIFIED 2026-12-21",
       heroTitle1: "Assemble a",
       heroTitle2: "zero-cost full stack",
       heroLede: "Combine hosting, backend, database, auth, email and AI APIs at ₩0 with no credit card. Every quota was checked against the official docs, and the traps are written down up front.",
@@ -316,7 +316,7 @@ window.FS_DATA = {
       searchPlaceholder: "Search name · quota · trap",
       resultsCount: "{n} / {total}",
       aiCrossTitle: "AI APIs are measured live on free-ai",
-      aiCrossDesc: "148 free models across 36 providers are checked every 6 hours. Free models rotate — check the live list on free-ai before you call.",
+      aiCrossDesc: "111 free models across 53 providers are checked every 6 hours. Free models rotate — check the live list on free-ai before you call.",
       badgeCardNone: "No card",
       badgeCardOptional: "Card optional",
       badgeCardRequired: "Card required",
@@ -369,14 +369,14 @@ window.FS_DATA = {
       sponsorMailto: "Or email directly:",
       sponsorBoxPill: "Sponsor / partnership — 1 slot open",
       sponsorBoxTitle: "Put your brand in front of developers and students hunting for a ₩0 stack",
-      sponsorBoxPoint1: "36 free tiers verified against official docs · stack builder · wrangler.toml/.env generator",
+      sponsorBoxPoint1: "38 free tiers verified against official docs · stack builder · wrangler.toml/.env generator",
       sponsorBoxPoint2: "Korean, English and Japanese · weekly new-free-tier email alerts",
       sponsorBoxPoint3: "Monthly visits, impressions and sponsor rates are shared on request",
       sponsorBoxBtn: "Write a sponsor inquiry (1 min) →",
       excludedTitle: "Checked and excluded",
       excludedDesc: "Looked free, but as of Dec 2026 the terms changed or the service is shutting down. Not in the catalog.",
       crossMore: "More from Yjun Lab",
-      footerNote: "All quotas were verified on 2026-12-20 against official docs and direct calls, and can change at any time.",
+      footerNote: "All quotas were verified on 2026-12-21 against official docs and direct calls, and can change at any time.",
       footerRepo: "GitHub repo",
       footerLab: "Yjun Lab",
       limWorkersCpu: "Cloudflare Workers free gives 10 ms CPU per request (128 MB). Past it you get Error 1102 — avoid heavy processing or long streaming transforms.",
@@ -397,7 +397,7 @@ window.FS_DATA = {
       limOpenrouter: "OpenRouter :free is 20 RPM and 50 req/day (1,000/day after $10 ever purchased). Free model IDs rotate.",
       limAlwaysNote: "Free quotas can shrink overnight. AI APIs are measured every 6 hours on free-ai.",
       archCost: "Monthly cost: ₩0 (within free quotas)",
-      archVerified: "Verified: 2026-12-20",
+      archVerified: "Verified: 2026-12-21",
       archFlowHead: "## Request flow",
       archLimitsHead: "## Limits to watch",
       archTitle: "# Zero-cost full-stack architecture — {preset}",
@@ -406,7 +406,7 @@ window.FS_DATA = {
       flowSaasOn: "Browser → Cloudflare Pages → Workers API → D1 → Clerk session → Resend email",
       flowBot: "Cron Trigger (5 min) → Worker calls AI → state in Upstash Redis → Brevo alert",
       flowStatic: "Browser → Cloudflare Pages static files → (domain mail via Cloudflare Email Routing to Gmail) → optional: Pollinations summary widget",
-      tomlHeader: "# free-stack starter — {preset} · ₩0/month · verified 2026-12-20",
+      tomlHeader: "# free-stack starter — {preset} · ₩0/month · verified 2026-12-21",
       cmCloudflare: "# Cloudflare — deploy with `wrangler login` (API token optional)",
       cmAiGroq: "# Groq free API — https://console.groq.com/keys",
       cmAiGemini: "# Google AI Studio — https://aistudio.google.com/apikey",
@@ -474,7 +474,7 @@ window.FS_DATA = {
       langLabel: "言語",
       themeToDark: "ダーク",
       themeToLight: "ライト",
-      kicker: "FREE TIER DIRECTORY · VERIFIED 2026-12-20",
+      kicker: "FREE TIER DIRECTORY · VERIFIED 2026-12-21",
       heroTitle1: "カードなしで組む",
       heroTitle2: "0円フルスタック",
       heroLede: "ホスティング・バックエンド・DB・認証・メール・AI APIをカード登録なしで0円に組み合わせます。上限はすべて公式ドキュメントで確認し、罠も先に書いてあります。",
@@ -540,7 +540,7 @@ window.FS_DATA = {
       searchPlaceholder: "名前・上限・罠を検索",
       resultsCount: "{n} / {total}件",
       aiCrossTitle: "AI APIは free-ai でリアルタイム実測中",
-      aiCrossDesc: "無料モデル148種・プロバイダ36社の状態を6時間ごとに確認しています。無料モデルはよく変わるので、呼び出す前に free-ai で最新リストを確認してください。",
+      aiCrossDesc: "無料モデル111種・プロバイダ53社の状態を6時間ごとに確認しています。無料モデルはよく変わるので、呼び出す前に free-ai で最新リストを確認してください。",
       badgeCardNone: "カード不要",
       badgeCardOptional: "カード任意",
       badgeCardRequired: "カード必要",
@@ -593,14 +593,14 @@ window.FS_DATA = {
       sponsorMailto: "または直接メール：",
       sponsorBoxPill: "スポンサー・提携 1枠募集中",
       sponsorBoxTitle: "0円スタックを探す開発者・学生にブランドを届けましょう",
-      sponsorBoxPoint1: "無料枠36種を公式ドキュメントで実測整理 · スタック構成ビルダー · wrangler.toml/.env 自動生成",
+      sponsorBoxPoint1: "無料枠38種を公式ドキュメントで実測整理 · スタック構成ビルダー · wrangler.toml/.env 自動生成",
       sponsorBoxPoint2: "韓国語・英語・日本語の3言語 · 毎週の新0円スタックメール通知",
       sponsorBoxPoint3: "月間訪問・露出指標とスポンサー料金はお問い合わせ時にお伝えします",
       sponsorBoxBtn: "スポンサー問い合わせを書く（1分）→",
       excludedTitle: "確認して除外した候補",
       excludedDesc: "無料に見えましたが、2026年12月時点で条件が変わった・終了予定のものです。カタログには入れていません。",
       crossMore: "Yjun Lab の他のサービス",
-      footerNote: "すべての上限は 2026-12-20 に公式ドキュメント・直接呼び出しで確認したもので、いつでも変わり得ます。",
+      footerNote: "すべての上限は 2026-12-21 に公式ドキュメント・直接呼び出しで確認したもので、いつでも変わり得ます。",
       footerRepo: "GitHub リポジトリ",
       footerLab: "Yjun Lab",
       limWorkersCpu: "Cloudflare Workers 無料は1リクエストあたり CPU 10 ms(128 MB)。超えると Error 1102 — 重い処理・長いストリーミング加工は避けてください。",
@@ -621,7 +621,7 @@ window.FS_DATA = {
       limOpenrouter: "OpenRouter :free は毎分20回・1日50回(累計$10購入済みなら1,000回)。無料モデル ID は随時変わります。",
       limAlwaysNote: "無料枠はある日突然減ることがあります。AI API は free-ai で6時間ごとに実測中です。",
       archCost: "月額コスト: ₩0 (無料枠内)",
-      archVerified: "確認日: 2026-12-20",
+      archVerified: "確認日: 2026-12-21",
       archFlowHead: "## リクエストの流れ",
       archLimitsHead: "## 注意すべき上限",
       archTitle: "# 0円フルスタック構成 — {preset}",
@@ -630,7 +630,7 @@ window.FS_DATA = {
       flowSaasOn: "ブラウザ → Cloudflare Pages → Workers API → D1 → Clerk セッション → Resend メール",
       flowBot: "Cron Trigger(5分) → Worker が AI を呼び出し → Upstash Redis に状態保存 → Brevo で通知",
       flowStatic: "ブラウザ → Cloudflare Pages 静的ファイル → (ドメインメールは Cloudflare Email Routing で Gmail へ) → 任意: Pollinations 要約ウィジェット",
-      tomlHeader: "# free-stack スターター — {preset} · 月額 ₩0 · 確認日 2026-12-20",
+      tomlHeader: "# free-stack スターター — {preset} · 月額 ₩0 · 確認日 2026-12-21",
       cmCloudflare: "# Cloudflare — `wrangler login` でデプロイ（API トークンは任意）",
       cmAiGroq: "# Groq 無料 API — https://console.groq.com/keys",
       cmAiGemini: "# Google AI Studio — https://aistudio.google.com/apikey",
@@ -756,6 +756,21 @@ window.FS_DATA = {
         ja: "クレジット切れでその月は停止(自動チャージなし) · 2025-09-04 より前の旧アカウントのみ 100 GB/300分"
       }
     },
+    {
+      id: "aistudio-cloudrun", cat: "hosting", name: "Google AI Studio 무료 게시 (Cloud Run)", vendor: "Google",
+      url: "https://aistudio.google.com/", source: "https://developers.googleblog.com/en/publish-more-apps-google-ai-studio/",
+      card: "none", sleep: "none", signup: "email", verified: "2026-12-21",
+      free: {
+        ko: "AI Studio에서 만든 앱을 Cloud Run에 최대 10개 무료 배포 · 청구 계정 불필요 · Firestore 뷰어·앱 분석 제공 · 단일 리전 · 확인일 2026-12-21 (12-15 시작)",
+        en: "Publish up to 10 apps built in AI Studio to Cloud Run for free · no billing account · Firestore viewer & app analytics included · single region · verified 2026-12-21 (launched 12-15)",
+        ja: "AI Studio で作ったアプリを Cloud Run に最大10個まで無料デプロイ · 請求アカウント不要 · Firestore ビューア・アプリ分析つき · 単一リージョン · 2026-12-21 確認(12-15 開始)"
+      },
+      trap: {
+        ko: "자격 있는 Google Cloud Starter Tier 개인 계정만(Workspace 계정·과거 유료 청구 이력 계정 제외) · 무료 한도 초과 시 과금 없이 정지",
+        en: "Only eligible Google Cloud Starter Tier personal accounts (Workspace accounts and accounts with past paid billing are excluded) · over the free limit the app stops with no charge",
+        ja: "対象は Google Cloud Starter Tier の個人アカウントのみ(Workspace アカウント・過去に有料請求履歴のあるアカウントは除外) · 無料枠を超えると課金なしで停止"
+      }
+    },
 
     /* ---------------- Backend / Server ---------------- */
     {
@@ -798,9 +813,9 @@ window.FS_DATA = {
         ja: "月$5利用クレジット · プロジェクト1・サービス3 · 各1 vCPU・0.5 GB RAM · ボリューム0.5 GB · カード不要"
       },
       trap: {
-        ko: "5~10분 유휴 시 슬립(아웃바운드 트래픽 기준) · $5 소진 시 다음 달까지 정지 · 신규 계정은 30일 트라이얼 $5 별도",
-        en: "Sleeps after 5–10 min without outbound traffic · services stop when the $5 is spent · new accounts get a separate 30-day trial credit",
-        ja: "送信トラフィックが5〜10分ないとスリープ · $5 使い切ると月末まで停止 · 新規は30日トライアル$5が別枠"
+        ko: "5~10분 유휴 시 슬립(아웃바운드 트래픽 기준) · $5 소진 시 다음 달까지 정지 · 신규 계정은 30일 트라이얼 $5 별도 · Railway Websites(12-10)는 정적 사이트 CDN 무료",
+        en: "Sleeps after 5–10 min without outbound traffic · services stop when the $5 is spent · new accounts get a separate 30-day trial credit · Railway Websites (12-10) serves static sites on a free CDN",
+        ja: "送信トラフィックが5〜10分ないとスリープ · $5 使い切ると月末まで停止 · 新規は30日トライアル$5が別枠 · Railway Websites(12-10)は静的サイトを無料 CDN 配信"
       }
     },
     {
@@ -923,6 +938,21 @@ window.FS_DATA = {
         ko: "R2 구독 활성화에 결제수단 등록이 필요(문서상 추론, 2026-11-30) · 무료 등급은 Standard 저장만 · Infrequent Access는 무료 아님",
         en: "Activating R2 requires a payment method (inferred from billing docs, 2026-11-30) · free tier covers Standard storage only · Infrequent Access isn't free",
         ja: "R2 有効化には支払い方法の登録が必要(請求ドキュメントからの推論、2026-11-30) · 無料枠は Standard のみ · Infrequent Access は対象外"
+      }
+    },
+    {
+      id: "cf-artifacts", cat: "database", name: "Cloudflare Artifacts", vendor: "Cloudflare",
+      url: "https://developers.cloudflare.com/artifacts/", source: "https://developers.cloudflare.com/artifacts/platform/pricing/",
+      card: "none", sleep: "none", signup: "email", verified: "2026-12-21",
+      free: {
+        ko: "AI 에이전트용 Git 저장소 호스팅 · 1,000 operations/일 · 저장 100 MB(저장소당 32 MB) · 최대 1,000 저장소 · 기존 Workers Free에 포함 · 카드 불필요 (12-11 공식 문서)",
+        en: "Git repository hosting for AI agents · 1,000 operations/day · 100 MB storage (32 MB per repo) · up to 1,000 repos · included in Workers Free · no card (official docs, 12-11)",
+        ja: "AI エージェント向け Git リポジトリホスティング · 1日1,000オペレーション · 保存100 MB(リポジトリあたり32 MB) · 最大1,000リポジトリ · Workers Free に含む · カード不要(12-11 公式ドキュメント)"
+      },
+      trap: {
+        ko: "리포지토리 과금은 'coming soon'으로 미시작 · 일반 앱용 Git 호스팅이 아니라 AI 에이전트용으로 설계된 서비스",
+        en: "Repository billing is 'coming soon' and not yet active · designed for AI agents, not as general app Git hosting",
+        ja: "リポジトリ課金は 'coming soon' で未開始 · 一般アプリ向けではなく AI エージェント向けに設計されたサービス"
       }
     },
     {
@@ -1282,17 +1312,25 @@ window.FS_DATA = {
     {
       name: "Deno Deploy",
       reason: {
-        ko: "2026-10-09 Cloudflare 합류 발표, 6개월 후 서비스 종료 예정",
-        en: "Announced Cloudflare joining on 2026-10-09; shutting down six months later",
-        ja: "2026-10-09 に Cloudflare 合流を発表、6か月後にサービス終了予定"
+        ko: "2027년 4월 서비스 종료 예고 (2026-10-09 Cloudflare 합류 발표)",
+        en: "Service ending around April 2027 (Cloudflare joining announced 2026-10-09)",
+        ja: "2027年4月にサービス終了予告(2026-10-09 Cloudflare 合流発表)"
       }
     },
     {
       name: "Val Town",
       reason: {
-        ko: "2027-01-10 종료 예정 (신규 프로젝트 비권장)",
-        en: "Shutting down on 2027-01-10 (not for new projects)",
-        ja: "2027-01-10 終了予定(新規プロジェクト非推奨)"
+        ko: "신규 가입 중단(11-10), 2027-01-10 완전 종료",
+        en: "New signups stopped (11-10); fully shutting down on 2027-01-10",
+        ja: "新規登録停止(11-10)、2027-01-10 に完全終了"
+      }
+    },
+    {
+      name: "Northflank Sandbox",
+      reason: {
+        ko: "2026-12-15부터 유효한 결제수단 필수로 전환 (이전에는 무카드)",
+        en: "Since 2026-12-15 a valid payment method is required (previously card-free)",
+        ja: "2026-12-15 以降、有効な支払い方法が必須に(以前はカード不要)"
       }
     }
   ]
