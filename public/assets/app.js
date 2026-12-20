@@ -424,6 +424,7 @@
     var ls = $("#lang-select");
     if (ls) ls.value = state.lang;
     renderChrome();
+    renderAuthHeader();
     renderBuilder();
     renderCatalog();
     renderExcluded();
@@ -890,10 +891,12 @@
     if (isStandalone() || pwaDismissed()) return;
     bar.setAttribute("data-mode", mode);
     bar.hidden = false;
+    document.body.classList.add("pwa-open");
   }
   function hidePwaBar() {
     var bar = $("#pwaBar");
     if (bar) bar.hidden = true;
+    document.body.classList.remove("pwa-open");
   }
   function initPwa() {
     window.addEventListener("beforeinstallprompt", function (e) {
