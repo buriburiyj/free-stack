@@ -1,0 +1,561 @@
+{
+ "passed": 111,
+ "total": 111,
+ "results": [
+  {
+   "name": "http index 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "html has rel=\"canonical\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "html has property=\"og:title\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "html has property=\"og:image\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "html has name=\"twitter:card\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "html has application/ld+json",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "robots.txt 200 + sitemap",
+   "ok": true,
+   "extra": "User-agent: *\nAllow: /\n\nSitemap: https://yjun-free-stack.pages.dev/sitemap.xml\n"
+  },
+  {
+   "name": "sitemap.xml 200 + loc",
+   "ok": true,
+   "extra": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>htt"
+  },
+  {
+   "name": "og-image.png 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "assets/data.js 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "desktop title ko",
+   "ok": true,
+   "extra": "free-stack — 0원 풀스택 조합기 · 카드 없이 호스팅·DB·메일·AI 조합"
+  },
+  {
+   "name": "hero stat items=36",
+   "ok": true,
+   "extra": "36"
+  },
+  {
+   "name": "hero stat cats=5",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "hero stat presets=4",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "overflow desktop initial == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "builder default preset ai pressed",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "builder 6 slots",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "builder cost ₩0",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ai wrangler has d1 binding",
+   "ok": true,
+   "extra": "# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-20\n\nname = \"my-ai-app\"\nmain = \"src/index.js\"\ncompatibility_date = \"2026"
+  },
+  {
+   "name": "ai slots include Groq+Gemini",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ai extras has Oracle+R2 default",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "env tab content",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "arch tab content",
+   "ok": true,
+   "extra": "# 0원 풀스택 아키텍처 — AI 웹앱/챗봇\n\n- 호스팅: Cloudflare Pages\n- 백엔드: Cloudflare Workers\n- DB: Cloudflare D1\n- 인증: Clerk Hobby\n- 메일: "
+  },
+  {
+   "name": "copy-active puts wrangler in clipboard",
+   "ok": true,
+   "extra": "# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-20\n\nname = \"my-ai-app\"\nmain = \""
+  },
+  {
+   "name": "copy status shows 복사됨",
+   "ok": true,
+   "extra": "복사됨 ✓"
+  },
+  {
+   "name": "copy-all includes 3 files",
+   "ok": true,
+   "extra": "// ===== wrangler.toml =====\n# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-20\n\nname = \"my-ai-app\""
+  },
+  {
+   "name": "saas default db supabase",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "saas auth supabase-auth",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "saas limits mention 1주",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "saas alwaysOn swaps db to D1",
+   "ok": true,
+   "extra": "DB\nCloudflare D1\n행 읽기 500만/일 · 행 쓰기 10만/일 · 저장 5 GB(DB당 500 MB) · DB 10개 · Time "
+  },
+  {
+   "name": "saas alwaysOn swaps auth to Clerk",
+   "ok": true,
+   "extra": "인증\nClerk Hobby\n월간 유지 사용자(MRU) 50,000/앱 · 앱 무제한 · 소셜 로그인 3개 · 세션 7일 · prebuilt UI"
+  },
+  {
+   "name": "saas alwaysOn note shown",
+   "ok": true,
+   "extra": "24시간 무중단: 1주 미사용 시 멈추는 Supabase 대신 D1 + Clerk 조합으로 바꿨습니다."
+  },
+  {
+   "name": "saas alwaysOn wrangler gets d1",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "alwaysOn removes idle extras (InstaBox), keeps non-sleeping Altare",
+   "ok": true,
+   "extra": "확장 후보 (선택)\n\n위 조합만으로 0원입니다. 더 필요하면 여기서 골라 붙이세요.\n\nOracle Cloud Always Free\nARM Ampere A1 2 OCPU·12 GB "
+  },
+  {
+   "name": "freeOnly removes card-required extras",
+   "ok": true,
+   "extra": "확장 후보 (선택)\n\n위 조합만으로 0원입니다. 더 필요하면 여기서 골라 붙이세요.\n\nAltare\n4 GiB RAM · 125% CPU · 15 GiB 디스크 · 앱 1개(비특권 "
+  },
+  {
+   "name": "freeOnly note shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "bot easySignup drops Altare/NVIDIA/phone",
+   "ok": true,
+   "extra": "확장 후보 (선택)\n\n위 조합만으로 0원입니다. 더 필요하면 여기서 골라 붙이세요.\n\nInstaBox\n4 vCPU · 8 GiB RAM · 20 GiB 디스크 · systemd 리"
+  },
+  {
+   "name": "bot easySignup note shown",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "bot auth slot says 불필요",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "bot cron in wrangler",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "static backend empty note",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "static wrangler pages_build_output_dir",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "static ai pollinations",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "overflow desktop builder states == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "catalog initial 36 cards",
+   "ok": true,
+   "extra": "36"
+  },
+  {
+   "name": "catalog count text 36/36",
+   "ok": true,
+   "extra": "36 / 36개"
+  },
+  {
+   "name": "ai cat 7 cards",
+   "ok": true,
+   "extra": "7"
+  },
+  {
+   "name": "ai cross banner visible",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "database cat 9 cards",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "database + no card = 8 cards",
+   "ok": true,
+   "extra": "8"
+  },
+  {
+   "name": "no-card filter hides r2",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "database + alwaysOn = 6 cards",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "alwaysOn hides supabase",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "alwaysOn hides neon",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "alwaysOn hides mongodb-atlas",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "backend cat 8 cards",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "backend + easySignup = 6 cards",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "easySignup hides oracle+altare",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "search D1 finds Cloudflare D1",
+   "ok": true,
+   "extra": "['d1']"
+  },
+  {
+   "name": "empty state visible",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "search cleared back to 36",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "cf-pages card badges",
+   "ok": true,
+   "extra": "Cloudflare Pages\nCloudflare\nFrontend/Hosting\n\n정적 자산 요청·대역폭 무제한 · 빌드 500회/월 · 사이트당 파일 2만 개(개당 25 MiB) · 커스텀 도메인 100개\n\n함정P"
+  },
+  {
+   "name": "r2 card shows 카드 필요",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "supabase card shows 장기 미사용 정지",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "en html lang",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "en brand sub",
+   "ok": true,
+   "extra": "Zero-cost full-stack builder"
+  },
+  {
+   "name": "en title",
+   "ok": true,
+   "extra": "free-stack — zero-cost full-stack builder · hosting, DB, email, AI without a card"
+  },
+  {
+   "name": "en preset label",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "en catalog count",
+   "ok": true,
+   "extra": "36 / 36"
+  },
+  {
+   "name": "en limit text",
+   "ok": true,
+   "extra": "Cloudflare Workers free gives 10 ms CPU per request (128 MB). Past it you get Error 1102 — avoid hea"
+  },
+  {
+   "name": "en slot label",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ja html lang",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ja brand sub",
+   "ok": true,
+   "extra": "0円フルスタック構成ビルダー"
+  },
+  {
+   "name": "ja title",
+   "ok": true,
+   "extra": "free-stack — 0円フルスタック構成ビルダー · カードなしでホスティング・DB・メール・AI"
+  },
+  {
+   "name": "ja slot label",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ja tabs arch label",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ja overflow big5 == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "back to ko brand sub",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ko persisted lang",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "theme toggles dark",
+   "ok": true,
+   "extra": "('rgb(247, 247, 245)', 'rgb(16, 17, 19)')"
+  },
+  {
+   "name": "theme btn label light in dark",
+   "ok": true,
+   "extra": "라이트"
+  },
+  {
+   "name": "theme back to light",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "desktop console errors before subscribe == 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "invalid email shows error, no request",
+   "ok": true,
+   "extra": "이메일 주소를 확인해 주세요."
+  },
+  {
+   "name": "subscribe ok_pending message",
+   "ok": true,
+   "extra": "구독 저장 완료 — 변동이 생기면 이메일로 알려드릴게요."
+  },
+  {
+   "name": "subscribe request body",
+   "ok": true,
+   "extra": "[{'email': 'tester@example.com', 'lang': 'ko'}]"
+  },
+  {
+   "name": "email input cleared after success",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "subscribe ok_sent message",
+   "ok": true,
+   "extra": "구독 완료 — 환영 메일을 보냈어요."
+  },
+  {
+   "name": "subscribe ok_failed message",
+   "ok": true,
+   "extra": "구독은 저장됐지만 환영 메일 발송은 보류됐어요 (Resend 도메인 인증 전에는 소유자 주소로만 발송)."
+  },
+  {
+   "name": "subscribe server error message",
+   "ok": true,
+   "extra": "지금은 구독 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."
+  },
+  {
+   "name": "subscribe network abort message",
+   "ok": true,
+   "extra": "지금은 구독 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."
+  },
+  {
+   "name": "sub button re-enabled",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "excluded 6 items",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "desktop console errors (excluding mocked subscribe failures) == 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "desktop page errors == 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "mobile overflow initial == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile theme btn inside viewport",
+   "ok": true,
+   "extra": "{'x': 184.734375, 'y': 38.859375, 'width': 46, 'height': 34.53125}"
+  },
+  {
+   "name": "mobile lang select inside viewport",
+   "ok": true,
+   "extra": "{'x': 99.734375, 'y': 42.625, 'width': 77, 'height': 27}"
+  },
+  {
+   "name": "mobile builder overflow == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile builder state overflow == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile starter overflow == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile catalog overflow == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile catalog 36 cards",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "mobile ai overflow == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile alerts overflow == 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile console errors == 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "mobile page errors == 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "live API GET -> 405 json",
+   "ok": true,
+   "extra": "(405, '{\"ok\":false,\"error\":\"method_not_allowed\"}')"
+  },
+  {
+   "name": "live API OPTIONS -> 204 + ACAO",
+   "ok": true,
+   "extra": "(204, 'https://yjun-free-stack.pages.dev')"
+  },
+  {
+   "name": "live API POST invalid email -> 400 invalid_email",
+   "ok": true,
+   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_email\"}')"
+  },
+  {
+   "name": "live index.html 200",
+   "ok": true,
+   "extra": ""
+  }
+ ]
+}
