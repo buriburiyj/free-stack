@@ -1,6 +1,6 @@
 {
- "passed": 199,
- "total": 199,
+ "passed": 177,
+ "total": 177,
  "results": [
   {
    "name": "http index 200",
@@ -103,9 +103,9 @@
    "extra": "free-stack — 0원 풀스택 조합기 · 카드 없이 호스팅·DB·메일·AI 조합"
   },
   {
-   "name": "hero stat items=36",
+   "name": "hero stat items=38",
    "ok": true,
-   "extra": "36"
+   "extra": "38"
   },
   {
    "name": "hero stat cats=5",
@@ -145,7 +145,7 @@
   {
    "name": "ai wrangler has d1 binding",
    "ok": true,
-   "extra": "# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-20\n\nname = \"my-ai-app\"\nmain = \"src/index.js\"\ncompatibility_date = \"2026"
+   "extra": "# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-21\n\nname = \"my-ai-app\"\nmain = \"src/index.js\"\ncompatibility_date = \"2026"
   },
   {
    "name": "ai slots include Groq+Gemini",
@@ -170,7 +170,7 @@
   {
    "name": "copy-active puts wrangler in clipboard",
    "ok": true,
-   "extra": "# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-20\n\nname = \"my-ai-app\"\nmain = \""
+   "extra": "# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-21\n\nname = \"my-ai-app\"\nmain = \""
   },
   {
    "name": "copy status shows 복사됨",
@@ -180,7 +180,7 @@
   {
    "name": "copy-all includes 3 files",
    "ok": true,
-   "extra": "// ===== wrangler.toml =====\n# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-20\n\nname = \"my-ai-app\""
+   "extra": "// ===== wrangler.toml =====\n# free-stack 스타터 — AI 웹앱/챗봇 · 월 ₩0 · 확인일 2026-12-21\n\nname = \"my-ai-app\""
   },
   {
    "name": "saas default db supabase",
@@ -273,14 +273,14 @@
    "extra": "0"
   },
   {
-   "name": "catalog initial 36 cards",
+   "name": "catalog initial 38 cards",
    "ok": true,
-   "extra": "36"
+   "extra": "38"
   },
   {
-   "name": "catalog count text 36/36",
+   "name": "catalog count text 38/38",
    "ok": true,
-   "extra": "36 / 36개"
+   "extra": "38 / 38개"
   },
   {
    "name": "ai cat 7 cards",
@@ -293,14 +293,14 @@
    "extra": ""
   },
   {
-   "name": "database cat 9 cards",
+   "name": "database cat 10 cards",
    "ok": true,
    "extra": ""
   },
   {
-   "name": "database + no card = 8 cards",
+   "name": "database + no card = 9 cards",
    "ok": true,
-   "extra": "8"
+   "extra": "9"
   },
   {
    "name": "no-card filter hides r2",
@@ -308,9 +308,9 @@
    "extra": ""
   },
   {
-   "name": "database + alwaysOn = 6 cards",
+   "name": "database + alwaysOn = 7 cards",
    "ok": true,
-   "extra": "6"
+   "extra": "7"
   },
   {
    "name": "alwaysOn hides supabase",
@@ -353,7 +353,7 @@
    "extra": ""
   },
   {
-   "name": "search cleared back to 36",
+   "name": "search cleared back to 38",
    "ok": true,
    "extra": ""
   },
@@ -395,7 +395,7 @@
   {
    "name": "en catalog count",
    "ok": true,
-   "extra": "36 / 36"
+   "extra": "38 / 38"
   },
   {
    "name": "en limit text",
@@ -480,7 +480,7 @@
   {
    "name": "subscribe box single row on desktop",
    "ok": true,
-   "extra": "({'x': 119, 'y': 639.78125, 'width': 584, 'height': 44.4375}, {'x': 721, 'y': 641, 'width': 440, 'height': 42})"
+   "extra": "({'x': 119, 'y': 475.328125, 'width': 584, 'height': 44.4375}, {'x': 721, 'y': 476.546875, 'width': 440, 'height': 42})"
   },
   {
    "name": "invalid email shows error, no request",
@@ -593,9 +593,9 @@
    "extra": ""
   },
   {
-   "name": "excluded 6 items",
+   "name": "excluded 7 items",
    "ok": true,
-   "extra": "6"
+   "extra": "7"
   },
   {
    "name": "desktop console errors (excluding mocked subscribe failures) == 0",
@@ -685,7 +685,7 @@
   {
    "name": "signed-in dialog shows email",
    "ok": true,
-   "extra": "authtest-1797766122-484@example.com"
+   "extra": "authtest-1797785659-908@example.com"
   },
   {
    "name": "signed-in dialog provider email",
@@ -813,7 +813,7 @@
    "extra": "0"
   },
   {
-   "name": "mobile catalog 36 cards",
+   "name": "mobile catalog 38 cards",
    "ok": true,
    "extra": ""
   },
@@ -835,7 +835,7 @@
   {
    "name": "mobile subscribe box inside viewport",
    "ok": true,
-   "extra": "{'x': 16, 'y': 447.65625, 'width': 358, 'height': 224.046875}"
+   "extra": "{'x': 16, 'y': 384.578125, 'width': 358, 'height': 224.046875}"
   },
   {
    "name": "mobile pwa close hides + remembers",
@@ -886,116 +886,6 @@
    "name": "mobile page errors == 0",
    "ok": true,
    "extra": "[]"
-  },
-  {
-   "name": "live API GET -> 405 json",
-   "ok": true,
-   "extra": "(405, '{\"ok\":false,\"error\":\"method_not_allowed\"}')"
-  },
-  {
-   "name": "live API OPTIONS -> 204 + ACAO",
-   "ok": true,
-   "extra": "(204, 'https://yjun-free-stack.pages.dev')"
-  },
-  {
-   "name": "live API POST invalid email -> 400 invalid_email",
-   "ok": true,
-   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_email\"}')"
-  },
-  {
-   "name": "live index.html 200",
-   "ok": true,
-   "extra": ""
-  },
-  {
-   "name": "live API health auth+google+subscribe+sponsor configured",
-   "ok": true,
-   "extra": "(200, '{\"ok\":true,\"service\":\"free-stack\",\"auth_configured\":true,\"google_configured\":true,\"subscribe_configured\":true,\"sponsor_configured\":true}')"
-  },
-  {
-   "name": "live sponsor GET -> 405 json",
-   "ok": true,
-   "extra": "(405, '{\"ok\":false,\"error\":\"method_not_allowed\"}')"
-  },
-  {
-   "name": "live sponsor OPTIONS -> 204 + ACAO",
-   "ok": true,
-   "extra": "(204, 'https://yjun-free-stack.pages.dev')"
-  },
-  {
-   "name": "live sponsor POST empty company -> 400 invalid_company",
-   "ok": true,
-   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_company\"}')"
-  },
-  {
-   "name": "live sponsor POST bad email -> 400 invalid_email",
-   "ok": true,
-   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_email\"}')"
-  },
-  {
-   "name": "live sponsor POST short message -> 400 invalid_message",
-   "ok": true,
-   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_message\"}')"
-  },
-  {
-   "name": "live API me without token -> 401",
-   "ok": true,
-   "extra": "(401, '{\"ok\":false,\"error\":\"unauthorized\"}')"
-  },
-  {
-   "name": "live API sync without token -> 401",
-   "ok": true,
-   "extra": "(401, '{\"ok\":false,\"error\":\"unauthorized\"}')"
-  },
-  {
-   "name": "live API google start -> 302 accounts.google.com with callback",
-   "ok": true,
-   "extra": "(302, 'https://accounts.google.com/o/oauth2/v2/auth?client_id=1078489061668-aibi937hhordii6jb5ph1dgb9i00nk4o.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fyjun')"
-  },
-  {
-   "name": "live API signup invalid email -> 400",
-   "ok": true,
-   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_email\"}')"
-  },
-  {
-   "name": "live API signup short pw -> 400",
-   "ok": true,
-   "extra": "(400, '{\"ok\":false,\"error\":\"password_too_short\"}')"
-  },
-  {
-   "name": "live API duplicate signup -> 409 email_taken",
-   "ok": true,
-   "extra": "(409, '{\"ok\":false,\"error\":\"email_taken\"}')"
-  },
-  {
-   "name": "live API wrong password -> 401",
-   "ok": true,
-   "extra": "(401, '{\"ok\":false,\"error\":\"invalid_credentials\"}')"
-  },
-  {
-   "name": "live API login returns token + cloud state",
-   "ok": true,
-   "extra": "(200, \"{'lang': 'en', 'theme': 'dark', 'preset': 'saas', 'opts': {'freeOnly': True, 'alwaysOn': True, 'easySignup': False}}\")"
-  },
-  {
-   "name": "live API me with token -> state",
-   "ok": true,
-   "extra": "(200, '{\"ok\":true,\"user\":{\"email\":\"authtest-1797766122-484@example.com\",\"provider\":\"password\",\"name\":\"\",\"picture\":\"\",\"createdAt\":\"2026-12-20T11:28:43.785Z\",\"has_passwo')"
-  },
-  {
-   "name": "live API sync sanitizes whitelist",
-   "ok": true,
-   "extra": "(200, '{\"ok\":true,\"state\":{\"lang\":\"ja\",\"theme\":\"light\",\"preset\":\"static\",\"opts\":{\"freeOnly\":false,\"alwaysOn\":false,\"easySignup\":true}},\"stateUpdatedAt\":\"2026-12-20T11:')"
-  },
-  {
-   "name": "live API logout -> ok",
-   "ok": true,
-   "extra": "(200, '{\"ok\":true}')"
-  },
-  {
-   "name": "live API me after logout -> 401",
-   "ok": true,
-   "extra": "(401, '{\"ok\":false,\"error\":\"unauthorized\"}')"
   }
  ]
 }
