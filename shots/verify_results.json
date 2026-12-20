@@ -1,6 +1,6 @@
 {
- "passed": 174,
- "total": 174,
+ "passed": 199,
+ "total": 199,
  "results": [
   {
    "name": "http index 200",
@@ -468,14 +468,29 @@
    "extra": "[]"
   },
   {
+   "name": "subscribe box title",
+   "ok": true,
+   "extra": "매주 신규 0원 스택·한도 변경 알림"
+  },
+  {
+   "name": "subscribe box sits at bottom after excluded",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "subscribe box single row on desktop",
+   "ok": true,
+   "extra": "({'x': 119, 'y': 639.78125, 'width': 584, 'height': 44.4375}, {'x': 721, 'y': 641, 'width': 440, 'height': 42})"
+  },
+  {
    "name": "invalid email shows error, no request",
    "ok": true,
    "extra": "이메일 주소를 확인해 주세요."
   },
   {
-   "name": "subscribe ok_pending message",
+   "name": "subscribe ok message",
    "ok": true,
-   "extra": "구독 저장 완료 — 변동이 생기면 이메일로 알려드릴게요."
+   "extra": "구독 완료! 새 0원 스택·한도 변동이 정리되면 이 이메일로 보내 드릴게요."
   },
   {
    "name": "subscribe request body",
@@ -483,19 +498,19 @@
    "extra": "[{'email': 'tester@example.com', 'lang': 'ko'}]"
   },
   {
-   "name": "email input cleared after success",
+   "name": "email input kept after success",
+   "ok": true,
+   "extra": "tester@example.com"
+  },
+  {
+   "name": "sub email remembered",
    "ok": true,
    "extra": ""
   },
   {
-   "name": "subscribe ok_sent message",
+   "name": "subscribe duplicate message",
    "ok": true,
-   "extra": "구독 완료 — 환영 메일을 보냈어요."
-  },
-  {
-   "name": "subscribe ok_failed message",
-   "ok": true,
-   "extra": "구독은 저장됐지만 환영 메일 발송은 보류됐어요 (Resend 도메인 인증 전에는 소유자 주소로만 발송)."
+   "extra": "이미 구독 중인 이메일이에요. 새 소식이 생기면 보내 드릴게요."
   },
   {
    "name": "subscribe server error message",
@@ -509,6 +524,71 @@
   },
   {
    "name": "sub button re-enabled",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "footer sponsor button label",
+   "ok": true,
+   "extra": "스폰서·광고 문의"
+  },
+  {
+   "name": "sponsor dialog opens",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sponsor dialog shows 4 fields",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sponsor mailto fallback link",
+   "ok": true,
+   "extra": "mailto:yjunclaude@gmail.com?subject=free-stack%20sponsor%20inquiry"
+  },
+  {
+   "name": "sponsor empty company error, no request",
+   "ok": true,
+   "extra": "회사·서비스명을 적어 주세요."
+  },
+  {
+   "name": "sponsor bad email error",
+   "ok": true,
+   "extra": "이메일 형식을 확인해 주세요."
+  },
+  {
+   "name": "sponsor short message error",
+   "ok": true,
+   "extra": "메시지를 2자 이상 적어 주세요."
+  },
+  {
+   "name": "sponsor submit ok message",
+   "ok": true,
+   "extra": "문의가 접수됐어요. 답장은 적어 주신 이메일로 드릴게요."
+  },
+  {
+   "name": "sponsor request body",
+   "ok": true,
+   "extra": "[{'company': '테스트 스타트업', 'email': 'partner@example.com', 'area': 'slot', 'message': '상단에 스폰서 슬롯을 제안드립니다.', 'lang': 'ko'}]"
+  },
+  {
+   "name": "sponsor company+message cleared after ok",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sponsor server error shows mailto guidance",
+   "ok": true,
+   "extra": "문의를 보내지 못했어요. 아래 이메일로 직접 보내 주세요."
+  },
+  {
+   "name": "sponsor submit button re-enabled",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "sponsor dialog closes",
    "ok": true,
    "extra": ""
   },
@@ -605,7 +685,7 @@
   {
    "name": "signed-in dialog shows email",
    "ok": true,
-   "extra": "authtest-1797748005-301@example.com"
+   "extra": "authtest-1797766122-484@example.com"
   },
   {
    "name": "signed-in dialog provider email",
@@ -748,12 +828,32 @@
    "extra": "0"
   },
   {
+   "name": "mobile subscribe box title",
+   "ok": true,
+   "extra": "매주 신규 0원 스택·한도 변경 알림"
+  },
+  {
+   "name": "mobile subscribe box inside viewport",
+   "ok": true,
+   "extra": "{'x': 16, 'y': 447.65625, 'width': 358, 'height': 224.046875}"
+  },
+  {
    "name": "mobile pwa close hides + remembers",
    "ok": true,
    "extra": ""
   },
   {
    "name": "mobile pwa stays hidden after reload",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "mobile sponsor dialog opens + fits viewport",
+   "ok": true,
+   "extra": "{'x': 16, 'y': 156.8125, 'width': 358, 'height': 530.375}"
+  },
+  {
+   "name": "mobile sponsor dialog closes",
    "ok": true,
    "extra": ""
   },
@@ -808,9 +908,34 @@
    "extra": ""
   },
   {
-   "name": "live API health auth+google configured",
+   "name": "live API health auth+google+subscribe+sponsor configured",
    "ok": true,
-   "extra": "(200, '{\"ok\":true,\"service\":\"free-stack\",\"auth_configured\":true,\"google_configured\":true}')"
+   "extra": "(200, '{\"ok\":true,\"service\":\"free-stack\",\"auth_configured\":true,\"google_configured\":true,\"subscribe_configured\":true,\"sponsor_configured\":true}')"
+  },
+  {
+   "name": "live sponsor GET -> 405 json",
+   "ok": true,
+   "extra": "(405, '{\"ok\":false,\"error\":\"method_not_allowed\"}')"
+  },
+  {
+   "name": "live sponsor OPTIONS -> 204 + ACAO",
+   "ok": true,
+   "extra": "(204, 'https://yjun-free-stack.pages.dev')"
+  },
+  {
+   "name": "live sponsor POST empty company -> 400 invalid_company",
+   "ok": true,
+   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_company\"}')"
+  },
+  {
+   "name": "live sponsor POST bad email -> 400 invalid_email",
+   "ok": true,
+   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_email\"}')"
+  },
+  {
+   "name": "live sponsor POST short message -> 400 invalid_message",
+   "ok": true,
+   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_message\"}')"
   },
   {
    "name": "live API me without token -> 401",
@@ -855,12 +980,12 @@
   {
    "name": "live API me with token -> state",
    "ok": true,
-   "extra": "(200, '{\"ok\":true,\"user\":{\"email\":\"authtest-1797748005-301@example.com\",\"provider\":\"password\",\"name\":\"\",\"picture\":\"\",\"createdAt\":\"2026-12-20T06:26:46.671Z\",\"has_passwo')"
+   "extra": "(200, '{\"ok\":true,\"user\":{\"email\":\"authtest-1797766122-484@example.com\",\"provider\":\"password\",\"name\":\"\",\"picture\":\"\",\"createdAt\":\"2026-12-20T11:28:43.785Z\",\"has_passwo')"
   },
   {
    "name": "live API sync sanitizes whitelist",
    "ok": true,
-   "extra": "(200, '{\"ok\":true,\"state\":{\"lang\":\"ja\",\"theme\":\"light\",\"preset\":\"static\",\"opts\":{\"freeOnly\":false,\"alwaysOn\":false,\"easySignup\":true}},\"stateUpdatedAt\":\"2026-12-20T06:')"
+   "extra": "(200, '{\"ok\":true,\"state\":{\"lang\":\"ja\",\"theme\":\"light\",\"preset\":\"static\",\"opts\":{\"freeOnly\":false,\"alwaysOn\":false,\"easySignup\":true}},\"stateUpdatedAt\":\"2026-12-20T11:')"
   },
   {
    "name": "live API logout -> ok",
