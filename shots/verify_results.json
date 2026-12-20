@@ -1,6 +1,6 @@
 {
- "passed": 111,
- "total": 111,
+ "passed": 174,
+ "total": 174,
  "results": [
   {
    "name": "http index 200",
@@ -53,6 +53,51 @@
    "extra": "200"
   },
   {
+   "name": "manifest.webmanifest 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "sw.js 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "icons/icon-192.png 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "icons/icon-512.png 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "icons/icon-maskable-512.png 200",
+   "ok": true,
+   "extra": "200"
+  },
+  {
+   "name": "html has rel=\"manifest\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "html has name=\"apple-mobile-web-app-capable\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "html has name=\"apple-mobile-web-app-title\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "html has rel=\"apple-touch-icon\"",
+   "ok": true,
+   "extra": ""
+  },
+  {
    "name": "desktop title ko",
    "ok": true,
    "extra": "free-stack — 0원 풀스택 조합기 · 카드 없이 호스팅·DB·메일·AI 조합"
@@ -71,6 +116,11 @@
    "name": "hero stat presets=4",
    "ok": true,
    "extra": ""
+  },
+  {
+   "name": "desktop header login button visible",
+   "ok": true,
+   "extra": "로그인"
   },
   {
    "name": "overflow desktop initial == 0",
@@ -478,19 +528,189 @@
    "extra": "[]"
   },
   {
+   "name": "pwa install bar visible after beforeinstallprompt",
+   "ok": true,
+   "extra": "None"
+  },
+  {
+   "name": "pwa install btn label",
+   "ok": true,
+   "extra": "📲\n앱으로 설치"
+  },
+  {
+   "name": "pwa no overflow desktop",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "pwa install button calls prompt and hides bar",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "pwa bar re-shown for dismiss test",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "pwa close sets dismissed flag and hides",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "pwa dismissed stays hidden after reload",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "auth dialog opens on login tab",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "auth dialog title",
+   "ok": true,
+   "extra": "free-stack 로그인"
+  },
+  {
+   "name": "google login link has start route + origin/path",
+   "ok": true,
+   "extra": "/api/auth/google/start?origin=https%3A%2F%2Fyjun-free-stack.pages.dev&path=%2F"
+  },
+  {
+   "name": "signup tab shows confirm password",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "signup invalid email error",
+   "ok": true,
+   "extra": "이메일 형식을 확인해 주세요."
+  },
+  {
+   "name": "signup short password error",
+   "ok": true,
+   "extra": "비밀번호는 6자 이상이어야 해요."
+  },
+  {
+   "name": "signup mismatch error",
+   "ok": true,
+   "extra": "비밀번호가 서로 달라요."
+  },
+  {
+   "name": "email signup succeeds + token stored",
+   "ok": true,
+   "extra": "eyJhbGciOiJIUzI1NiIsInR5"
+  },
+  {
+   "name": "signed-in dialog shows email",
+   "ok": true,
+   "extra": "authtest-1797748005-301@example.com"
+  },
+  {
+   "name": "signed-in dialog provider email",
+   "ok": true,
+   "extra": "이메일 로그인"
+  },
+  {
+   "name": "signup sync label ok",
+   "ok": true,
+   "extra": "☁️ 클라우드 동기화됨"
+  },
+  {
+   "name": "header shows account chip + email + logout",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "cloud sync saved stack+lang+theme",
+   "ok": true,
+   "extra": "{'lang': 'en', 'theme': 'dark', 'preset': 'saas', 'opts': {'freeOnly': True, 'alwaysOn': True, 'easySignup': False}}"
+  },
+  {
+   "name": "account dialog sync label synced (en)",
+   "ok": true,
+   "extra": "☁️ Synced to cloud"
+  },
+  {
+   "name": "reload keeps logged-in session",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "reload restores lang en",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "reload restores theme dark",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "reload restores preset saas + opts",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "logout clears token and shows login",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "logout keeps local prefs",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "relogin restores cloud settings over local",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "desktop auth/pwa console errors == 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "desktop auth/pwa page errors == 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "desktop auth/pwa no 4xx/5xx responses",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
    "name": "mobile overflow initial == 0",
    "ok": true,
    "extra": "0"
   },
   {
+   "name": "mobile iOS pwa bar visible with share hint",
+   "ok": true,
+   "extra": "📲\nfree-stack을 앱으로 설치\niPhone: 공유(↑) → 홈 화면에 추가\n✕"
+  },
+  {
+   "name": "mobile iOS pwa bar hides install button",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "mobile iOS pwa bar inside viewport",
+   "ok": true,
+   "extra": "{'x': 10, 'y': 774.875, 'width': 370, 'height': 59.125}"
+  },
+  {
    "name": "mobile theme btn inside viewport",
    "ok": true,
-   "extra": "{'x': 184.734375, 'y': 38.859375, 'width': 46, 'height': 34.53125}"
+   "extra": "{'x': 188.734375, 'y': 38.859375, 'width': 48, 'height': 44}"
   },
   {
    "name": "mobile lang select inside viewport",
    "ok": true,
-   "extra": "{'x': 99.734375, 'y': 42.625, 'width': 77, 'height': 27}"
+   "extra": "{'x': 103.734375, 'y': 38.859375, 'width': 77, 'height': 44}"
   },
   {
    "name": "mobile builder overflow == 0",
@@ -528,6 +748,36 @@
    "extra": "0"
   },
   {
+   "name": "mobile pwa close hides + remembers",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "mobile pwa stays hidden after reload",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "mobile auth dialog fits viewport",
+   "ok": true,
+   "extra": "{'x': 16, 'y': 166.640625, 'width': 358, 'height': 510.71875}"
+  },
+  {
+   "name": "mobile logged-in header chip visible",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "mobile logout back to login pill",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "standalone hides PWA bar",
+   "ok": true,
+   "extra": ""
+  },
+  {
    "name": "mobile console errors == 0",
    "ok": true,
    "extra": "[]"
@@ -556,6 +806,71 @@
    "name": "live index.html 200",
    "ok": true,
    "extra": ""
+  },
+  {
+   "name": "live API health auth+google configured",
+   "ok": true,
+   "extra": "(200, '{\"ok\":true,\"service\":\"free-stack\",\"auth_configured\":true,\"google_configured\":true}')"
+  },
+  {
+   "name": "live API me without token -> 401",
+   "ok": true,
+   "extra": "(401, '{\"ok\":false,\"error\":\"unauthorized\"}')"
+  },
+  {
+   "name": "live API sync without token -> 401",
+   "ok": true,
+   "extra": "(401, '{\"ok\":false,\"error\":\"unauthorized\"}')"
+  },
+  {
+   "name": "live API google start -> 302 accounts.google.com with callback",
+   "ok": true,
+   "extra": "(302, 'https://accounts.google.com/o/oauth2/v2/auth?client_id=1078489061668-aibi937hhordii6jb5ph1dgb9i00nk4o.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fyjun')"
+  },
+  {
+   "name": "live API signup invalid email -> 400",
+   "ok": true,
+   "extra": "(400, '{\"ok\":false,\"error\":\"invalid_email\"}')"
+  },
+  {
+   "name": "live API signup short pw -> 400",
+   "ok": true,
+   "extra": "(400, '{\"ok\":false,\"error\":\"password_too_short\"}')"
+  },
+  {
+   "name": "live API duplicate signup -> 409 email_taken",
+   "ok": true,
+   "extra": "(409, '{\"ok\":false,\"error\":\"email_taken\"}')"
+  },
+  {
+   "name": "live API wrong password -> 401",
+   "ok": true,
+   "extra": "(401, '{\"ok\":false,\"error\":\"invalid_credentials\"}')"
+  },
+  {
+   "name": "live API login returns token + cloud state",
+   "ok": true,
+   "extra": "(200, \"{'lang': 'en', 'theme': 'dark', 'preset': 'saas', 'opts': {'freeOnly': True, 'alwaysOn': True, 'easySignup': False}}\")"
+  },
+  {
+   "name": "live API me with token -> state",
+   "ok": true,
+   "extra": "(200, '{\"ok\":true,\"user\":{\"email\":\"authtest-1797748005-301@example.com\",\"provider\":\"password\",\"name\":\"\",\"picture\":\"\",\"createdAt\":\"2026-12-20T06:26:46.671Z\",\"has_passwo')"
+  },
+  {
+   "name": "live API sync sanitizes whitelist",
+   "ok": true,
+   "extra": "(200, '{\"ok\":true,\"state\":{\"lang\":\"ja\",\"theme\":\"light\",\"preset\":\"static\",\"opts\":{\"freeOnly\":false,\"alwaysOn\":false,\"easySignup\":true}},\"stateUpdatedAt\":\"2026-12-20T06:')"
+  },
+  {
+   "name": "live API logout -> ok",
+   "ok": true,
+   "extra": "(200, '{\"ok\":true}')"
+  },
+  {
+   "name": "live API me after logout -> 401",
+   "ok": true,
+   "extra": "(401, '{\"ok\":false,\"error\":\"unauthorized\"}')"
   }
  ]
 }

@@ -9,6 +9,7 @@ import argparse
 import functools
 import http.server
 import json
+import random
 import socketserver
 import sys
 import threading
@@ -65,6 +66,21 @@ def http_req(url, method="GET", data=None, headers=None, timeout=20):
         return e.code, dict(e.headers), e.read().decode("utf-8", "replace")
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def http_noredir(url, timeout=20):
+    opener = urllib.request.build_opener(NoRedirect)
+    req = urllib.request.Request(url, headers={"User-Agent": "free-stack-verify/1.0"})
+    try:
+        with opener.open(req, timeout=timeout) as r:
+            return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read().decode("utf-8", "replace")
+
+
 def overflow(page):
     return page.evaluate(
         "()=>Math.max(document.documentElement.scrollWidth, document.body?document.body.scrollWidth:0) - window.innerWidth"
@@ -115,6 +131,15 @@ def main():
             check("og-image.png 200", st == 200, st)
             st, _ = http_get(base + "assets/data.js")
             check("assets/data.js 200", st == 200, st)
+            st, _ = http_get(base + "manifest.webmanifest")
+            check("manifest.webmanifest 200", st == 200, st)
+            st, _ = http_get(base + "sw.js")
+            check("sw.js 200", st == 200, st)
+            for ic in ["icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"]:
+                st, _ = http_get(base + ic)
+                check(f"{ic} 200", st == 200, st)
+            for meta in ['rel="manifest"', 'name="apple-mobile-web-app-capable"', 'name="apple-mobile-web-app-title"', 'rel="apple-touch-icon"']:
+                check(f"html has {meta}", meta in body)
         except Exception as e:
             check("static/SEO probes", False, repr(e))
 
@@ -164,6 +189,7 @@ def main():
         check("hero stat items=36", page.inner_text("#stat-items").strip() == "36", page.inner_text("#stat-items"))
         check("hero stat cats=5", page.inner_text("#stat-cats").strip() == "5")
         check("hero stat presets=4", page.inner_text("#stat-presets").strip() == "4")
+        check("desktop header login button visible", page.is_visible("#authBtn") and page.inner_text("#authBtn").strip() == "로그인", page.inner_text("#authArea"))
         check("overflow desktop initial == 0", overflow(page) <= 0, overflow(page))
         page.screenshot(path=str(shots / "desktop_01_hero.png"), full_page=False)
 
@@ -375,6 +401,153 @@ def main():
         page.screenshot(path=str(shots / "desktop_full.png"), full_page=True)
         ctx.close()
 
+        # ================= AUTH + PWA (desktop) =================
+        pctx = browser.new_context(locale="ko-KR", viewport={"width": 1280, "height": 900})
+        ppage = pctx.new_page()
+        pb = new_bucket()
+        resp_bad = []
+        ppage.on("response", lambda r: resp_bad.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+        attach(ppage, pb)
+        ppage.goto(base, wait_until="networkidle")
+        ppage.wait_for_selector("#catalog-grid .card", timeout=15000)
+
+        # PWA install banner (Chromium / Android beforeinstallprompt)
+        ppage.evaluate("""() => new Promise((res) => {
+          window.__pwaPrompted = 0;
+          const ev = new Event('beforeinstallprompt');
+          ev.prompt = function () { window.__pwaPrompted += 1; };
+          ev.userChoice = Promise.resolve({ outcome: 'accepted' });
+          window.dispatchEvent(ev);
+          setTimeout(res, 80);
+        })""")
+        check("pwa install bar visible after beforeinstallprompt", ppage.is_visible("#pwaBar") and ppage.get_attribute("#pwaBar", "data-mode") == "install", ppage.get_attribute("#pwaBar", "hidden"))
+        check("pwa install btn label", "앱으로 설치" in ppage.inner_text("#pwaInstallBtn"), ppage.inner_text("#pwaInstallBtn"))
+        check("pwa no overflow desktop", overflow(ppage) <= 0, overflow(ppage))
+        ppage.screenshot(path=str(shots / "desktop_08_pwa_install.png"), full_page=False)
+        ppage.click("#pwaInstallBtn")
+        ppage.wait_for_timeout(250)
+        check("pwa install button calls prompt and hides bar", ppage.evaluate("window.__pwaPrompted") == 1 and not ppage.is_visible("#pwaBar"), ppage.evaluate("window.__pwaPrompted"))
+        # close/dismiss persists
+        ppage.evaluate("""() => {
+          const ev = new Event('beforeinstallprompt');
+          ev.prompt = function () {};
+          ev.userChoice = Promise.resolve({ outcome: 'dismissed' });
+          window.dispatchEvent(ev);
+        }""")
+        ppage.wait_for_timeout(100)
+        check("pwa bar re-shown for dismiss test", ppage.is_visible("#pwaBar"))
+        ppage.click("#pwaCloseBtn")
+        ppage.wait_for_timeout(100)
+        check("pwa close sets dismissed flag and hides", ppage.evaluate("localStorage.getItem('freestack_pwa_dismissed')") == "1" and not ppage.is_visible("#pwaBar"))
+        ppage.reload(wait_until="networkidle")
+        ppage.wait_for_selector("#catalog-grid .card", timeout=15000)
+        ppage.evaluate("""() => { const ev = new Event('beforeinstallprompt'); ev.prompt = function(){}; ev.userChoice = Promise.resolve({}); window.dispatchEvent(ev); }""")
+        ppage.wait_for_timeout(100)
+        check("pwa dismissed stays hidden after reload", not ppage.is_visible("#pwaBar"))
+        ppage.evaluate("localStorage.removeItem('freestack_pwa_dismissed')")
+
+        if not args.serve:
+            email = f"authtest-{int(time.time())}-{random.randint(100, 999)}@example.com"
+            password = "freestack-test-1234"
+            (shots / "test_account.json").write_text(json.dumps({"email": email, "password": password}), encoding="utf-8")
+            ppage.click("#authBtn")
+            ppage.wait_for_timeout(200)
+            check("auth dialog opens on login tab", ppage.evaluate("document.getElementById('authDialog').open") and ppage.is_visible("#authSignedOut"))
+            check("auth dialog title", "free-stack 로그인" in ppage.inner_text("#authTitle"), ppage.inner_text("#authTitle"))
+            ghref = ppage.get_attribute("#googleBtn", "href") or ""
+            check("google login link has start route + origin/path", "/api/auth/google/start?" in ghref and "origin=" in ghref and "path=" in ghref, ghref[:140])
+            ppage.screenshot(path=str(shots / "desktop_09_auth_dialog.png"), full_page=False)
+            ppage.click('#authDialog [data-auth-tab="signup"]')
+            ppage.wait_for_timeout(100)
+            check("signup tab shows confirm password", ppage.is_visible("#authConfirmWrap"))
+            ppage.fill("#authEmail", "bad-email")
+            ppage.fill("#authPassword", "123456")
+            ppage.fill("#authPassword2", "123456")
+            ppage.click("#authSubmit")
+            ppage.wait_for_timeout(150)
+            check("signup invalid email error", "이메일 형식" in ppage.inner_text("#authError"), ppage.inner_text("#authError"))
+            ppage.fill("#authEmail", email)
+            ppage.fill("#authPassword", "123")
+            ppage.fill("#authPassword2", "123")
+            ppage.click("#authSubmit")
+            ppage.wait_for_timeout(150)
+            check("signup short password error", "6자 이상" in ppage.inner_text("#authError"), ppage.inner_text("#authError"))
+            ppage.fill("#authPassword", password)
+            ppage.fill("#authPassword2", password + "x")
+            ppage.click("#authSubmit")
+            ppage.wait_for_timeout(150)
+            check("signup mismatch error", "서로 달라요" in ppage.inner_text("#authError"), ppage.inner_text("#authError"))
+            ppage.fill("#authPassword2", password)
+            ppage.click("#authSubmit")
+            ppage.wait_for_selector("#authSignedIn:not([hidden])", timeout=15000)
+            token = ppage.evaluate("localStorage.getItem('freestack_token')")
+            check("email signup succeeds + token stored", bool(token) and token.count(".") == 2, (token or "")[:24])
+            check("signed-in dialog shows email", ppage.inner_text("#accountEmail").strip() == email, ppage.inner_text("#accountEmail"))
+            check("signed-in dialog provider email", "이메일" in ppage.inner_text("#accountProvider"), ppage.inner_text("#accountProvider"))
+            ppage.wait_for_timeout(600)
+            check("signup sync label ok", "☁️" in ppage.inner_text("#accountSync"), ppage.inner_text("#accountSync"))
+            ppage.click("#authClose")
+            ppage.wait_for_timeout(150)
+            check("header shows account chip + email + logout", ppage.is_visible("#accountChip") and ppage.inner_text("#accountChip .auth-email").strip() == email and ppage.is_visible("#authLogoutBtnTop"))
+            ppage.screenshot(path=str(shots / "desktop_10_loggedin.png"), full_page=False)
+            # change stack / language / theme -> cloud sync (debounced)
+            ppage.click('#preset-row [data-preset="saas"]')
+            ppage.click('#opt-row [data-opt="alwaysOn"]')
+            ppage.click('#opt-row [data-opt="freeOnly"]')
+            ppage.select_option("#lang-select", "en")
+            ppage.click("#theme-btn")
+            ppage.wait_for_timeout(1500)
+            cloud = ppage.evaluate("""async () => {
+              const t = localStorage.getItem('freestack_token');
+              const r = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + t } });
+              return await r.json();
+            }""")
+            cst = (cloud or {}).get("state") or {}
+            copts = cst.get("opts") or {}
+            check("cloud sync saved stack+lang+theme", cst.get("preset") == "saas" and cst.get("lang") == "en" and cst.get("theme") == "dark" and copts.get("alwaysOn") is True and copts.get("freeOnly") is True and copts.get("easySignup") is False, cst)
+            ppage.click("#accountChip")
+            ppage.wait_for_timeout(150)
+            check("account dialog sync label synced (en)", "☁️" in ppage.inner_text("#accountSync"), ppage.inner_text("#accountSync"))
+            ppage.screenshot(path=str(shots / "desktop_11_auth_synced.png"), full_page=False)
+            ppage.click("#authClose")
+            # reload restores session + cloud state
+            ppage.reload(wait_until="networkidle")
+            ppage.wait_for_selector("#accountChip", timeout=15000)
+            ppage.wait_for_timeout(350)
+            check("reload keeps logged-in session", ppage.is_visible("#accountChip") and email in ppage.inner_text("#accountChip"))
+            check("reload restores lang en", ppage.evaluate("document.documentElement.lang") == "en" and ppage.input_value("#lang-select") == "en")
+            check("reload restores theme dark", ppage.evaluate("document.documentElement.getAttribute('data-theme')") == "dark")
+            check("reload restores preset saas + opts", ppage.get_attribute('#preset-row [data-preset="saas"]', "aria-pressed") == "true" and ppage.get_attribute('#opt-row [data-opt="alwaysOn"]', "aria-pressed") == "true" and ppage.get_attribute('#opt-row [data-opt="freeOnly"]', "aria-pressed") == "true" and ppage.get_attribute('#opt-row [data-opt="easySignup"]', "aria-pressed") == "false")
+            # logout keeps local prefs
+            ppage.click("#authLogoutBtnTop")
+            ppage.wait_for_timeout(300)
+            check("logout clears token and shows login", ppage.evaluate("localStorage.getItem('freestack_token')") is None and ppage.is_visible("#authBtn"))
+            check("logout keeps local prefs", ppage.get_attribute('#preset-row [data-preset="saas"]', "aria-pressed") == "true" and ppage.evaluate("localStorage.getItem('freestack_theme')") == "dark")
+            # change local while logged out -> relogin restores cloud over local
+            ppage.click('#preset-row [data-preset="bot"]')
+            ppage.select_option("#lang-select", "ko")
+            ppage.click("#theme-btn")
+            ppage.wait_for_timeout(150)
+            ppage.click("#authBtn")
+            ppage.wait_for_timeout(150)
+            ppage.fill("#authEmail", email)
+            ppage.fill("#authPassword", password)
+            ppage.click("#authSubmit")
+            ppage.wait_for_selector("#authSignedIn:not([hidden])", timeout=15000)
+            ppage.wait_for_timeout(350)
+            ppage.click("#authClose")
+            ppage.wait_for_timeout(150)
+            check("relogin restores cloud settings over local", ppage.get_attribute('#preset-row [data-preset="saas"]', "aria-pressed") == "true" and ppage.evaluate("document.documentElement.lang") == "en" and ppage.evaluate("document.documentElement.getAttribute('data-theme')") == "dark")
+            ppage.screenshot(path=str(shots / "desktop_12_relogin_restored.png"), full_page=False)
+            ppage.click("#authLogoutBtnTop")
+            ppage.wait_for_timeout(250)
+            check("desktop auth/pwa console errors == 0", len(pb["console"]) == 0, pb["console"][:5])
+            check("desktop auth/pwa page errors == 0", len(pb["pageerror"]) == 0, pb["pageerror"][:5])
+            check("desktop auth/pwa no 4xx/5xx responses", len(resp_bad) == 0, resp_bad[:5])
+        else:
+            check("pwa desktop console errors == 0", len(pb["console"]) == 0, pb["console"][:5])
+        pctx.close()
+
         # ================= MOBILE =================
         IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
         mctx = browser.new_context(locale="ko-KR", viewport={"width": 390, "height": 844}, user_agent=IPHONE_UA, is_mobile=True, has_touch=True, device_scale_factor=2)
@@ -386,6 +559,11 @@ def main():
         mpage.wait_for_selector("#catalog-grid .card", timeout=15000)
         check("mobile overflow initial == 0", overflow(mpage) <= 0, overflow(mpage))
         mpage.screenshot(path=str(shots / "mobile_01_hero.png"))
+        check("mobile iOS pwa bar visible with share hint", mpage.is_visible("#pwaBar") and mpage.get_attribute("#pwaBar", "data-mode") == "ios" and "공유(↑)" in mpage.inner_text("#pwaBar") and "홈 화면에 추가" in mpage.inner_text("#pwaBar"), mpage.inner_text("#pwaBar")[:100])
+        check("mobile iOS pwa bar hides install button", not mpage.is_visible("#pwaInstallBtn"))
+        pbox = mpage.locator("#pwaBar .pwa-bar-in").bounding_box()
+        check("mobile iOS pwa bar inside viewport", pbox is not None and pbox["x"] >= 0 and pbox["x"] + pbox["width"] <= 390 and pbox["y"] + pbox["height"] <= 844, pbox)
+        mpage.screenshot(path=str(shots / "mobile_07_pwa_ios.png"))
         # top actions inside viewport
         tb = mpage.locator("#theme-btn").bounding_box()
         check("mobile theme btn inside viewport", tb is not None and tb["x"] + tb["width"] <= 390, tb)
@@ -415,6 +593,49 @@ def main():
         check("mobile alerts overflow == 0", overflow(mpage) <= 0, overflow(mpage))
         mpage.screenshot(path=str(shots / "mobile_06_alerts.png"))
 
+        # PWA dismiss persists
+        mpage.click("#pwaCloseBtn")
+        mpage.wait_for_timeout(150)
+        check("mobile pwa close hides + remembers", not mpage.is_visible("#pwaBar") and mpage.evaluate("localStorage.getItem('freestack_pwa_dismissed')") == "1")
+        mpage.reload(wait_until="networkidle")
+        mpage.wait_for_selector("#catalog-grid .card", timeout=15000)
+        check("mobile pwa stays hidden after reload", not mpage.is_visible("#pwaBar"))
+
+        if not args.serve:
+            ta_path = shots / "test_account.json"
+            ta = json.loads(ta_path.read_text(encoding="utf-8"))
+            mpage.click("#authBtn")
+            mpage.wait_for_timeout(200)
+            dbox = mpage.locator("#authDialog").bounding_box()
+            check("mobile auth dialog fits viewport", mpage.evaluate("document.getElementById('authDialog').open") and dbox is not None and dbox["x"] >= 0 and dbox["x"] + dbox["width"] <= 390 and overflow(mpage) <= 0, dbox)
+            mpage.screenshot(path=str(shots / "mobile_08_auth_dialog.png"))
+            mpage.fill("#authEmail", ta["email"])
+            mpage.fill("#authPassword", ta["password"])
+            mpage.click("#authSubmit")
+            mpage.wait_for_selector("#authSignedIn:not([hidden])", timeout=15000)
+            mpage.wait_for_timeout(300)
+            mpage.click("#authClose")
+            mpage.wait_for_timeout(150)
+            check("mobile logged-in header chip visible", mpage.is_visible("#accountChip") and mpage.is_visible("#authLogoutBtnTop") and overflow(mpage) <= 0, overflow(mpage))
+            mpage.screenshot(path=str(shots / "mobile_09_loggedin.png"))
+            mpage.click("#authLogoutBtnTop")
+            mpage.wait_for_timeout(250)
+            check("mobile logout back to login pill", mpage.is_visible("#authBtn") and overflow(mpage) <= 0)
+
+        # standalone mode hides the PWA bar
+        sctx = browser.new_context(locale="ko-KR", viewport={"width": 390, "height": 844}, user_agent=IPHONE_UA, is_mobile=True, has_touch=True, device_scale_factor=2)
+        sctx.add_init_script("""(() => {
+          const orig = window.matchMedia.bind(window);
+          window.matchMedia = (q) => q === '(display-mode: standalone)' ? { matches: true, media: q, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} } : orig(q);
+        })()""")
+        spage = sctx.new_page()
+        sb = new_bucket()
+        attach(spage, sb)
+        spage.goto(base, wait_until="networkidle")
+        spage.wait_for_selector("#catalog-grid .card", timeout=15000)
+        check("standalone hides PWA bar", not spage.is_visible("#pwaBar"))
+        sctx.close()
+
         check("mobile console errors == 0", len(mb["console"]) == 0, mb["console"][:5])
         check("mobile page errors == 0", len(mb["pageerror"]) == 0, mb["pageerror"][:5])
         mctx.close()
@@ -433,6 +654,47 @@ def main():
         # asset passthrough through the Worker/Pages routing
         st, body = http_get(base + "index.html")
         check("live index.html 200", st == 200 and "free-stack" in body)
+        # auth / sync API
+        st, hd, body = http_req(base + "api/health")
+        check("live API health auth+google configured", st == 200 and '"auth_configured":true' in body and '"google_configured":true' in body, (st, body[:160]))
+        st, hd, body = http_req(base + "api/auth/me")
+        check("live API me without token -> 401", st == 401 and "unauthorized" in body, (st, body[:120]))
+        st, hd, body = http_req(base + "api/user/sync", "POST", data=b"{}", headers={"Content-Type": "application/json"})
+        check("live API sync without token -> 401", st == 401 and "unauthorized" in body, (st, body[:120]))
+        gst, ghd, gbody = http_noredir(base + "api/auth/google/start?origin=https%3A%2F%2Fyjun-free-stack.pages.dev&path=%2F")
+        gloc = {k.lower(): v for k, v in ghd.items()}.get("location", "")
+        check("live API google start -> 302 accounts.google.com with callback", gst == 302 and gloc.startswith("https://accounts.google.com/o/oauth2/v2/auth") and "yjun-free-stack.pages.dev%2Fapi%2Fauth%2Fgoogle%2Fcallback" in gloc and "client_id=1078489061668-aibi937hhordii6jb5ph1dgb9i00nk4o" in gloc, (gst, gloc[:160]))
+        st, hd, body = http_req(base + "api/auth/signup", "POST", data=json.dumps({"email": "bad", "password": "123456"}).encode(), headers={"Content-Type": "application/json"})
+        check("live API signup invalid email -> 400", st == 400 and "invalid_email" in body, (st, body[:100]))
+        st, hd, body = http_req(base + "api/auth/signup", "POST", data=json.dumps({"email": "authtest-x@example.com", "password": "123"}).encode(), headers={"Content-Type": "application/json"})
+        check("live API signup short pw -> 400", st == 400 and "password_too_short" in body, (st, body[:100]))
+        ta_path = shots / "test_account.json"
+        if ta_path.exists():
+            ta = json.loads(ta_path.read_text(encoding="utf-8"))
+            st, hd, body = http_req(base + "api/auth/signup", "POST", data=json.dumps({"email": ta["email"], "password": ta["password"]}).encode(), headers={"Content-Type": "application/json"})
+            check("live API duplicate signup -> 409 email_taken", st == 409 and "email_taken" in body, (st, body[:100]))
+            st, hd, body = http_req(base + "api/auth/login", "POST", data=json.dumps({"email": ta["email"], "password": "wrong-password"}).encode(), headers={"Content-Type": "application/json"})
+            check("live API wrong password -> 401", st == 401 and "invalid_credentials" in body, (st, body[:100]))
+            st, hd, body = http_req(base + "api/auth/login", "POST", data=json.dumps({"email": ta["email"], "password": ta["password"]}).encode(), headers={"Content-Type": "application/json"})
+            ld = {}
+            try: ld = json.loads(body)
+            except Exception: pass
+            lst = ld.get("state") or {}
+            check("live API login returns token + cloud state", st == 200 and ld.get("ok") and ld.get("token") and lst.get("preset") == "saas" and lst.get("lang") == "en" and lst.get("theme") == "dark", (st, str(lst)[:160]))
+            tok = ld.get("token") or ""
+            if tok:
+                st, hd, body = http_req(base + "api/auth/me", headers={"Authorization": "Bearer " + tok})
+                check("live API me with token -> state", st == 200 and '"preset":"saas"' in body, (st, body[:160]))
+                st, hd, body = http_req(base + "api/user/sync", "POST", data=json.dumps({"state": {"lang": "ja", "theme": "light", "preset": "static", "opts": {"freeOnly": False, "alwaysOn": False, "easySignup": True}, "evil": "x"}}).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + tok})
+                sd = {}
+                try: sd = json.loads(body)
+                except Exception: pass
+                sst = sd.get("state") or {}
+                check("live API sync sanitizes whitelist", st == 200 and "evil" not in sst and sst.get("preset") == "static" and (sst.get("opts") or {}).get("easySignup") is True, (st, body[:160]))
+                st, hd, body = http_req(base + "api/auth/logout", "POST", headers={"Authorization": "Bearer " + tok})
+                check("live API logout -> ok", st == 200 and '"ok":true' in body, (st, body[:100]))
+                st, hd, body = http_req(base + "api/auth/me", headers={"Authorization": "Bearer " + tok})
+                check("live API me after logout -> 401", st == 401, (st, body[:100]))
 
     total = len(results)
     passed = sum(1 for r in results if r["ok"])
