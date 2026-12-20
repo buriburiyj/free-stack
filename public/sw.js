@@ -1,5 +1,5 @@
 /* free-stack service worker — offline app shell. Never caches /api/* (subscribe / auth). */
-const CACHE = "freestack-v2";
+const CACHE = "freestack-v3";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -15,7 +15,7 @@ const PRECACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())
   );
 });
 
