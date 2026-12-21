@@ -40,6 +40,37 @@
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
+  /* ---------- guest trial gate (무료 체험 2회 → 로그인) ---------- */
+  var GUEST_KEY = "freestack_guest_v1";
+  var GUEST_MAX = 2;
+  function isAuthed() { return !!(state.auth && (state.auth.user || state.auth.token)); }
+  function guestUsed() {
+    var n = parseInt(lsGet(GUEST_KEY) || "0", 10);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  function guestLeft() { return Math.max(0, GUEST_MAX - guestUsed()); }
+  function bumpGuest() { var n = guestUsed() + 1; lsSet(GUEST_KEY, String(n)); return n; }
+  function updateGateUI() {
+    var el = $("#guestBadge");
+    if (!el) return;
+    if (isAuthed()) { el.hidden = true; return; }
+    var left = guestLeft();
+    el.hidden = false;
+    el.classList.toggle("is-done", left <= 0);
+    el.textContent = left > 0 ? t("gateLeft").replace("{n}", String(left)) : t("gateDone");
+  }
+  function openAuthGate() {
+    openAuthDialog("signup");
+    var msg = $("#authGateMsg");
+    if (msg) { msg.textContent = t("gateLoginMsg"); msg.hidden = false; }
+  }
+  function gateAllow() {
+    if (isAuthed()) return true;
+    if (guestLeft() > 0) { bumpGuest(); updateGateUI(); return true; }
+    openAuthGate();
+    return false;
+  }
+
   /* ---------- i18n ---------- */
   function t(key) {
     var l = D.ui[state.lang] || D.ui.ko;
@@ -57,6 +88,7 @@
     $$("[data-i18n-title]").forEach(function (el) { el.setAttribute("title", t(el.getAttribute("data-i18n-title"))); });
     $$("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
     updateThemeLabel();
+    updateGateUI();
   }
   function applyTheme(theme) {
     state.theme = theme === "dark" ? "dark" : "light";
@@ -343,14 +375,31 @@
     }
   }
   function copyActiveFile() {
+    if (!gateAllow()) return;
     var files = buildFiles(state.preset, state.opts);
     var active = files.filter(function (f) { return f.id === state.tab; })[0] || files[0];
     copyText(active.content);
   }
   function copyAllFiles() {
+    if (!gateAllow()) return;
     var files = buildFiles(state.preset, state.opts);
     var text = files.map(function (f) { return "// ===== " + f.name + " =====\n" + f.content; }).join("\n");
     copyText(text);
+  }
+
+  function downloadActiveFile() {
+    if (!gateAllow()) return;
+    var files = buildFiles(state.preset, state.opts);
+    var active = files.filter(function (f) { return f.id === state.tab; })[0] || files[0];
+    try {
+      var blob = new Blob([active.content], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = active.name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+      toast(t("downloaded"));
+    } catch (e) { toast(t("copyFail")); }
   }
 
   /* ---------- catalog ---------- */
@@ -644,6 +693,7 @@
   function renderAuthHeader() {
     var area = $("#authArea");
     if (!area) return;
+    updateGateUI();
     var u = state.auth.user;
     document.documentElement.classList.toggle("is-authed", !!u);
     if (!u) {
@@ -666,6 +716,7 @@
 
   function updateAuthDialogView() {
     var signedIn = !!state.auth.user;
+    if (signedIn) { var gm = $("#authGateMsg"); if (gm) gm.hidden = true; }
     var so = $("#authSignedOut"), si = $("#authSignedIn");
     if (so) so.hidden = signedIn;
     if (si) si.hidden = !signedIn;
@@ -692,6 +743,7 @@
 
   function openAuthDialog(tab) {
     if (tab) state.auth.authTab = tab;
+    var gm = $("#authGateMsg"); if (gm) gm.hidden = true;
     var err = $("#authError"); if (err) { err.hidden = true; err.textContent = ""; }
     updateAuthDialogView();
     var g = $("#googleBtn");
@@ -968,6 +1020,17 @@
     });
     $("#copy-active").addEventListener("click", copyActiveFile);
     $("#copy-all").addEventListener("click", copyAllFiles);
+    var dlBtn = $("#download-active");
+    if (dlBtn) dlBtn.addEventListener("click", downloadActiveFile);
+    var spBtn = $("#save-preset");
+    if (spBtn) spBtn.addEventListener("click", function () {
+      if (!isAuthed()) { openAuthGate(); return; }
+      persistPrefs();
+      scheduleSync();
+      toast(t("savePresetDone"));
+    });
+    var gb = $("#guestBadge");
+    if (gb) gb.addEventListener("click", function () { if (!isAuthed()) openAuthGate(); });
 
     $("#cat-row").addEventListener("click", function (ev) {
       var b = ev.target.closest(".cat");

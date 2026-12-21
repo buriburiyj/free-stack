@@ -363,3 +363,11 @@ body.pwa-open .footer{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px
   .auth-field input{font-size:16px}
   .sponsor-dialog .auth-field select,.sponsor-dialog .auth-field textarea{font-size:16px}
 }
+
+/* ---------- guest trial badge + login gate ---------- */
+.guest-bar{display:flex;justify-content:flex-end;padding:0 0 8px}
+.guest-badge{font:inherit;font-size:12px;font-weight:600;line-height:1.4;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 11px;cursor:pointer}
+.guest-badge.is-done{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.auth-gate-msg{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;line-height:1.45}
+.preset-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.preset-line .preset-sum{margin:0}
