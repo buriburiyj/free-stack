@@ -33,7 +33,8 @@
     filters: { card: false, alwaysOn: false, easySignup: false },
     q: "",
     pwa: { deferred: null },
-    auth: { token: null, user: null, syncState: "off", syncTimer: null, authTab: "login" }
+    auth: { token: null, user: null, syncState: "off", syncTimer: null, authTab: "login" },
+    vip: { active: false, label: "" }
   };
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -53,7 +54,7 @@
   function updateGateUI() {
     var el = $("#guestBadge");
     if (!el) return;
-    if (isAuthed()) { el.hidden = true; return; }
+    if (isAuthed() || isVipActive()) { el.hidden = true; return; }
     var left = guestLeft();
     el.hidden = false;
     el.classList.toggle("is-done", left <= 0);
@@ -65,10 +66,69 @@
     if (msg) { msg.textContent = t("gateLoginMsg"); msg.hidden = false; }
   }
   function gateAllow() {
-    if (isAuthed()) return true;
+    if (isAuthed() || isVipActive()) return true;
     if (guestLeft() > 0) { bumpGuest(); updateGateUI(); return true; }
     openAuthGate();
     return false;
+  }
+
+  /* ---------- VIP pass (ad-free, promo-free, bypasses the guest trial gate) ---------- */
+  function isVipActive() { return !!(state.vip && state.vip.active); }
+  function vipMsgKey(code) {
+    return {
+      invalid: "vipNoticeInvalid",
+      used: "vipNoticeUsed",
+      expired: "vipNoticeExpired",
+      revoked: "vipNoticeRevoked"
+    }[code] || "vipNoticeInvalid";
+  }
+  var vipNoticeCode = "";
+  function applyVipUi() {
+    var serverOn = document.documentElement.classList.contains("vip-clean");
+    var on = isVipActive() || serverOn;
+    if (on) document.documentElement.classList.add("vip-clean");
+    var chip = $("#vipChip");
+    if (chip) {
+      chip.hidden = !on;
+      if (on) chip.title = t("vipChipTitle").replace("{label}", state.vip.label || "VIP");
+    }
+    var nb = $("#vipNotice");
+    if (nb) {
+      if (vipNoticeCode) {
+        nb.textContent = t(vipMsgKey(vipNoticeCode));
+        nb.hidden = false;
+      } else if (!on) {
+        nb.hidden = true;
+      }
+    }
+    if (on) {
+      ["sponsorDialog", "sponsorOpenBtn"].forEach(function (id) {
+        var n = $("#" + id);
+        if (n) n.hidden = true;
+      });
+    }
+    updateGateUI();
+  }
+  function initVip() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("vip_msg");
+      if (code) {
+        vipNoticeCode = code;
+        params.delete("vip_msg");
+        var qs = params.toString();
+        window.history.replaceState(window.history.state, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+      }
+    } catch (_) {}
+    fetch("/api/vip/status", { cache: "no-store", credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.vip) state.vip = { active: true, label: d.label || "VIP" };
+        else if (document.documentElement.classList.contains("vip-clean")) state.vip = { active: true, label: "VIP" };
+        else state.vip = { active: false, label: "" };
+        applyVipUi();
+      })
+      .catch(function () { applyVipUi(); });
   }
 
   /* ---------- i18n ---------- */
@@ -1103,6 +1163,7 @@
     initPwa();
     consumeAuthHash();
     bootstrapAuth();
+    initVip();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("./sw.js").catch(function () {});

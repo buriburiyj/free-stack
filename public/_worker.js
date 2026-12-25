@@ -10,6 +10,20 @@
  * GET /api/health
  * 나머지 요청은 정적 자산(env.ASSETS)으로 그대로 전달한다.
  */
+import { createAdminSuite } from "./_lib/passkey-admin.js";
+
+/* Passkey admin + VIP invite links (reusable module public/_lib/passkey-admin.js) */
+const adminSuite = createAdminSuite({
+  siteName: "free-stack",
+  rpId: "yjun-free-stack.pages.dev",
+  origin: "https://yjun-free-stack.pages.dev",
+  kvBinding: "FREESTACK_KV",
+  cookiePrefix: "fs",
+  setupTokenEnv: "ADMIN_SETUP_TOKEN",
+  secretEnvs: ["ADMIN_SESSION_SECRET", "AUTH_SECRET"],
+  vipPages: ["/", "/index.html"]
+});
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const LOCAL_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const ALLOWED = [
@@ -611,6 +625,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    /* passkey admin + VIP invite links */
+    const adminApiRes = await adminSuite.handleApi(request, env, url);
+    if (adminApiRes) return adminApiRes;
+    const adminDocRes = await adminSuite.handleDocument(request, env, url);
+    if (adminDocRes) return adminDocRes;
+
     if (url.pathname === "/api/health") {
       return json({
         ok: true,
@@ -618,7 +638,9 @@ export default {
         auth_configured: !!(env && env.FREESTACK_KV && env.AUTH_SECRET),
         google_configured: !!(env && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.AUTH_SECRET && env.FREESTACK_KV),
         subscribe_configured: !!(env && env.FREESTACK_KV),
-        sponsor_configured: !!(env && env.FREESTACK_KV)
+        sponsor_configured: !!(env && env.FREESTACK_KV),
+        admin_configured: !!(env && env.FREESTACK_KV && env.ADMIN_SETUP_TOKEN && (env.AUTH_SECRET || env.ADMIN_SESSION_SECRET)),
+        vip_configured: !!(env && env.FREESTACK_KV && (env.AUTH_SECRET || env.ADMIN_SESSION_SECRET))
       }, 200, corsOrigin(request));
     }
 

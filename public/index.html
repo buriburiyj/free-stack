@@ -69,6 +69,7 @@
 <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body id="top">
+<div id="vipNotice" class="vip-notice wrap" role="status" hidden></div>
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -77,7 +78,8 @@
       <span class="brand-sub" data-i18n="brandSub">0원 풀스택 조합기</span>
     </div>
     <div class="top-actions">
-      <a class="btn sm ghost" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a>
+      <span id="vipChip" class="vip-chip" hidden title="VIP">VIP</span>
+      <!--vip:promo--><a class="btn sm ghost" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-promo>free-ai ↗</a><!--/vip:promo-->
       <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="langLabel">
         <option value="ko">한국어</option>
         <option value="en">English</option>
@@ -108,14 +110,14 @@
       <div class="stat"><b id="stat-presets">4</b><span data-i18n="statPresets">프리셋</span></div>
       <div class="stat"><b>₩0</b><span data-i18n="statCost">월 예상 비용</span></div>
     </div>
-    <a class="crossban" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">
+    <!--vip:promo--><a class="crossban" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-promo>
       <span class="cross-tag" data-i18n="crossBadge">자매 사이트</span>
       <span class="cross-body">
         <strong data-i18n="crossTitle">free-ai — 무료 AI API 실시간 레이더</strong>
         <span data-i18n="crossDesc">카드 없이 쓰는 무료 AI 모델·제공사의 생존 상태를 6시간마다 실측합니다. 이 사이트 AI 카테고리와 같은 데이터를 씁니다.</span>
       </span>
       <span class="cross-cta" data-i18n="crossCta">free-ai 열기 ↗</span>
-    </a>
+    </a><!--/vip:promo-->
   </section>
 
   <!-- 01 Builder -->
@@ -214,13 +216,13 @@
       </div>
     </div>
 
-    <div class="ai-cross" id="ai-cross" hidden>
+    <!--vip:promo--><div class="ai-cross" id="ai-cross" hidden data-promo>
       <div>
         <strong data-i18n="aiCrossTitle">AI API는 free-ai에서 실시간 실측 중</strong>
         <p data-i18n="aiCrossDesc">무료 모델 111종·제공사 53곳의 상태를 6시간마다 확인합니다. 무료 모델은 자주 바뀌니 실제 호출 전에 free-ai에서 최신 목록을 확인하세요.</p>
       </div>
-      <a class="btn sm primary" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a>
-    </div>
+      <a class="btn sm primary" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-promo>free-ai ↗</a>
+    </div><!--/vip:promo-->
 
     <div class="grid" id="catalog-grid"></div>
     <p class="empty" id="catalog-empty" hidden data-i18n="emptyFilter">조건에 맞는 항목이 없습니다. 필터를 하나 해제해 보세요.</p>
@@ -255,13 +257,13 @@
       <p class="fine links">
         <a href="https://yjun-free-ai.pages.dev/privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">개인정보</a>
         <span aria-hidden="true">·</span>
-        <a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-i18n="freeAiOpen">free-ai 열기 ↗</a>
+        <!--vip:promo--><a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener" data-i18n="freeAiOpen" data-promo>free-ai 열기 ↗</a><!--/vip:promo-->
       </p>
     </div>
   </section>
 
   <!-- 05 Sponsor slot -->
-  <section class="wrap section" id="sponsor">
+  <!--vip:promo--><section class="wrap section" id="sponsor" data-promo>
     <div class="sponsor-box" role="region" aria-labelledby="sponsorBoxTitle">
       <div class="sponsor-box-copy">
         <span class="sponsor-pill" data-i18n="sponsorBoxPill">스폰서 · 제휴 1자리 모집 중</span>
@@ -274,12 +276,12 @@
       </div>
       <button type="button" class="btn primary sponsor-box-btn" id="sponsorSlotBtn" data-i18n="sponsorBoxBtn">스폰서 문의 1분 작성 →</button>
     </div>
-  </section>
+  </section><!--/vip:promo-->
 </main>
 
 <footer class="footer">
   <div class="wrap footer-in">
-    <nav class="cross-promo" aria-label="Yjun Lab의 다른 서비스" data-i18n-aria="crossMore">
+    <!--vip:promo--><nav class="cross-promo" aria-label="Yjun Lab의 다른 서비스" data-i18n-aria="crossMore" data-promo>
       <span class="cross-promo-label" data-i18n="crossMore">Yjun Lab의 다른 서비스</span>
       <div class="cross-promo-chips">
         <a class="cross-chip" href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai</a>
@@ -289,13 +291,13 @@
         <a class="cross-chip" href="https://yjun-hooklab.pages.dev/" target="_blank" rel="noopener">HookLab</a>
         <a class="cross-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener">▶ Yjun Lab</a>
       </div>
-    </nav>
+    </nav><!--/vip:promo-->
     <p data-i18n="footerNote">모든 한도는 2026-12-20 공식 문서·직접 호출 기준으로 확인했고 언제든 바뀔 수 있어요.</p>
     <nav class="footer-links">
       <a href="https://github.com/buriburiyj/free-stack" target="_blank" rel="noopener" data-i18n="footerRepo">GitHub 저장소</a>
-      <a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a>
-      <a href="https://buriburiyj.github.io/" target="_blank" rel="noopener" data-i18n="footerLab">Yjun Lab</a>
-      <button type="button" class="foot-linkbtn" id="sponsorOpenBtn" data-i18n="sponsorAsk">스폰서·광고 문의</button>
+      <!--vip:promo--><a href="https://yjun-free-ai.pages.dev/" target="_blank" rel="noopener">free-ai ↗</a><!--/vip:promo-->
+      <!--vip:promo--><a href="https://buriburiyj.github.io/" target="_blank" rel="noopener" data-i18n="footerLab" data-promo>Yjun Lab</a><!--/vip:promo-->
+      <!--vip:promo--><button type="button" class="foot-linkbtn" id="sponsorOpenBtn" data-i18n="sponsorAsk" data-promo>스폰서·광고 문의</button><!--/vip:promo-->
     </nav>
   </div>
 </footer>
@@ -355,7 +357,7 @@
   </div>
 </dialog>
 
-<dialog id="sponsorDialog" class="auth-dialog sponsor-dialog" aria-labelledby="sponsorTitle">
+<!--vip:promo--><dialog id="sponsorDialog" class="auth-dialog sponsor-dialog" aria-labelledby="sponsorTitle" data-promo>
   <div class="auth-head">
     <div>
       <h2 id="sponsorTitle" data-i18n="sponsorTitle">스폰서·광고 문의</h2>
@@ -392,7 +394,7 @@
     <span data-i18n="sponsorMailto">또는 직접 이메일:</span>
     <a id="sponsorMailto" href="mailto:yjunclaude@gmail.com?subject=free-stack%20sponsor%20inquiry">yjunclaude@gmail.com</a>
   </p>
-</dialog>
+</dialog><!--/vip:promo-->
 
 <div class="pwa-bar" id="pwaBar" role="region" aria-label="앱 설치" data-mode="install" hidden>
   <div class="pwa-bar-in">
